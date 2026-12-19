@@ -1,5 +1,4 @@
-import { useEffect, useState } from 'react';
-import { generateInvoicePDF } from '../lib/invoice';
+import { useEffect, useRef, useState } from 'react';
 import { apiFetch } from '../lib/api';
 
 interface TransactionHistoryModalProps {
@@ -76,6 +75,22 @@ export default function TransactionHistoryModal({ isOpen, onClose, initialRange,
   const [customStart, setCustomStart] = useState(initialCustomStart ?? '');
   const [customEnd, setCustomEnd] = useState(initialCustomEnd ?? '');
 
+  const gymDataRef = useRef<{ name: string; address: string; phone: string } | null>(null);
+
+  const getGymData = async () => {
+    if (gymDataRef.current) return gymDataRef.current;
+    try {
+      const res = await apiFetch('/auth/me');
+      if (res.ok) {
+        const data = await res.json();
+        gymDataRef.current = data?.gym ?? null;
+      }
+    } catch {
+      // Si falla, la factura usará los valores por defecto
+    }
+    return gymDataRef.current;
+  };
+
   // Heredar filtros al abrir
   useEffect(() => {
     if (isOpen) {
@@ -117,7 +132,7 @@ export default function TransactionHistoryModal({ isOpen, onClose, initialRange,
           setIsLoading(false);
           return;
         }
-        
+
         params.set('limit', '1000');
 
         const response = await apiFetch(`/reports/transactions?${params.toString()}`);
@@ -159,7 +174,7 @@ export default function TransactionHistoryModal({ isOpen, onClose, initialRange,
               onChange={(e) => setSearch(e.target.value)}
             />
           </div>
-          
+
           <select
             className="bg-surface border border-outline-variant rounded-md px-3 py-1.5 text-body-sm text-on-surface focus:outline-none focus:border-primary [color-scheme:dark]"
             value={range}
@@ -201,7 +216,7 @@ export default function TransactionHistoryModal({ isOpen, onClose, initialRange,
             <option value="Pago Móvil">Pago Móvil</option>
             <option value="Binance">Binance</option>
           </select>
-          
+
           <select
             className="bg-surface border border-outline-variant rounded-md px-3 py-1.5 text-body-sm text-on-surface focus:outline-none focus:border-primary [color-scheme:dark]"
             value={planId}
@@ -212,7 +227,7 @@ export default function TransactionHistoryModal({ isOpen, onClose, initialRange,
               <option key={plan.id} value={plan.id}>{plan.name}</option>
             ))}
           </select>
-          
+
           <button
             onClick={() => downloadCsv(transactions)}
             disabled={transactions.length === 0}
@@ -280,17 +295,17 @@ export default function TransactionHistoryModal({ isOpen, onClose, initialRange,
                     <td className="p-3 font-body-sm text-on-surface-variant text-right">{tx.amountBs !== null ? `Bs ${Number(tx.amountBs).toLocaleString('es-VE')}` : '—'}</td>
                     {/* NUEVO: Botón de Descargar PDF */}
                     <td className="p-3 text-right">
-                      <button 
+                      <button
                         onClick={async () => {
-                          const meRes = await apiFetch('/auth/me');
-                          const meData = meRes.ok ? await meRes.json() : null;
+                          const { generateInvoicePDF } = await import('../lib/invoice');
+                          const gym = await getGymData();
 
                           generateInvoicePDF({
                             invoiceNumber: `CF-${tx.id.substring(0, 8).toUpperCase()}`,
                             date: new Date(tx.createdAt).toLocaleString('es-VE'),
-                            gymName: meData?.gym?.name || 'CentralFit Gym',
-                            gymAddress: meData?.gym?.address || 'Dirección no registrada',
-                            gymPhone: meData?.gym?.phone || 'Sin teléfono',
+                            gymName: gym?.name || 'CentralFit Gym',
+                            gymAddress: gym?.address || 'Dirección no registrada',
+                            gymPhone: gym?.phone || 'Sin teléfono',
                             memberName: tx.memberName,
                             memberCedula: tx.memberCedula,
                             planName: tx.plan,
@@ -300,9 +315,9 @@ export default function TransactionHistoryModal({ isOpen, onClose, initialRange,
                             reference: tx.reference || 'N/A',
                             amountUsd: tx.amountUsd ? Number(tx.amountUsd) : null,
                             amountBs: tx.amountBs ? Number(tx.amountBs) : null,
-                            exchangeRate: null
+                            exchangeRate: null,
                           });
-                        }} 
+                        }}
                         className="text-primary hover:text-primary-fixed transition-colors cursor-pointer inline-flex items-center gap-1"
                         type="button"
                       >

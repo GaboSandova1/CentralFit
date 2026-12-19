@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef, useMemo } from 'react';
+import { useEffect, useState, useRef, useMemo, useCallback } from 'react';
 import { apiFetch } from '../lib/api';
 
 interface AttendanceRecord {
@@ -23,34 +23,8 @@ export default function Attendance() {
   const [flashMessage, setFlashMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedDate, setSelectedDate] = useState(getLocalToday());
+  const [bridgeStatus, setBridgeStatus] = useState<'connected' | 'disconnected' | 'connecting'>('connecting');
   const inputRef = useRef<HTMLInputElement>(null);
-
-  // NUEVO: Conexión al puente de Python usando WebSocket nativo
-  useEffect(() => {
-    const client = new WebSocket('ws://localhost:13254');
-
-    client.onopen = () => {
-      console.log('✅ Conectado al Puente de Huellas');
-    };
-
-    client.onmessage = (event: MessageEvent) => {
-      const cedulaRecibida = event.data.toString().trim();
-      console.log('📡 Huella recibida del puente:', cedulaRecibida);
-
-      // Ponemos la cédula automáticamente
-      setCedula(cedulaRecibida);
-
-      // Disparamos el envío del formulario automáticamente (como si diera Enter)
-      setTimeout(() => {
-        const form = document.getElementById('attendance-form') as HTMLFormElement;
-        if (form) form.requestSubmit();
-      }, 100);
-    };
-
-    return () => {
-      client.close();
-    };
-  }, []);
 
   const loadAttendances = async (date: string) => {
     try {
@@ -69,13 +43,10 @@ export default function Attendance() {
     inputRef.current?.focus();
   }, [selectedDate]);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  // Función que registra la asistencia (usada por WebSocket y por el form)
+  const performCheckIn = useCallback(async (cedula: string) => {
     if (cedula.length < 7 || cedula.length > 8) {
       setFlashMessage({ type: 'error', text: 'Cédula inválida. Debe tener 7 u 8 números.' });
-      setCedula('');
-      inputRef.current?.focus();
-      setTimeout(() => setFlashMessage(null), 3000);
       return;
     }
 
@@ -87,24 +58,70 @@ export default function Attendance() {
       const data = await res.json();
 
       if (!res.ok) {
-        if (res.status === 409 && data.member) {
-          setFlashMessage({ type: 'error', text: `${data.member.fullName} ya registró entrada hace un momento.` });
-        } else {
-          setFlashMessage({ type: 'error', text: data.error || 'Error al registrar entrada.' });
-        }
+        setFlashMessage({ type: 'error', text: data.error || 'Error al registrar entrada.' });
       } else {
         setFlashMessage({ type: 'success', text: `¡Bienvenido, ${data.member.fullName}! (${data.member.status})` });
-        if (selectedDate === getLocalToday()) loadAttendances(selectedDate);
+        loadAttendances(getLocalToday());
       }
 
       setCedula('');
       inputRef.current?.focus();
       setTimeout(() => setFlashMessage(null), 3000);
-
-    } catch (err) {
+    } catch {
       setFlashMessage({ type: 'error', text: 'No se pudo conectar con el servidor.' });
+      setTimeout(() => setFlashMessage(null), 3000);
     }
+  }, []);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await performCheckIn(cedula);
   };
+
+  // NUEVO: WebSocket con manejo de desconexión y reconexión automática
+  useEffect(() => {
+    let ws: WebSocket | null = null;
+    let reconnectTimeout: ReturnType<typeof setTimeout> | null = null;
+    let isComponentUnmounted = false;
+
+    const connect = () => {
+      if (isComponentUnmounted) return;
+
+      ws = new WebSocket('ws://localhost:13254');
+
+      ws.onopen = () => {
+        setBridgeStatus('connected');
+        console.log('✅ Puente de huellas conectado');
+      };
+
+      ws.onmessage = (event: MessageEvent) => {
+        const cedulaRecibida = event.data.toString().trim();
+        if (cedulaRecibida.length >= 7 && cedulaRecibida.length <= 8) {
+          performCheckIn(cedulaRecibida);
+        }
+      };
+
+      ws.onerror = () => {
+        console.error('❌ Error en el puente de huellas');
+      };
+
+      ws.onclose = () => {
+        if (!isComponentUnmounted) {
+          setBridgeStatus('disconnected');
+          console.log('❌ Puente desconectado. Reconectando en 5s...');
+          reconnectTimeout = setTimeout(connect, 5000);
+        }
+      };
+    };
+
+    connect();
+
+    return () => {
+      isComponentUnmounted = true;
+      if (reconnectTimeout) clearTimeout(reconnectTimeout);
+      if (ws && ws.readyState === WebSocket.OPEN) ws.close();
+    };
+  }, [performCheckIn]);
 
   const filteredAttendances = useMemo(() => {
     const q = searchQuery.toLowerCase();
@@ -115,13 +132,27 @@ export default function Attendance() {
 
   return (
     <>
-      <div className="mb-6">
-        <h2 className="font-headline-md text-headline-md text-on-surface">Control de Asistencia</h2>
-        <p className="font-body-sm text-body-sm text-on-surface-variant mt-1">
-          Escanea la cédula o llavero del miembro para registrar su entrada.
-        </p>
+      <div className="mb-6 flex items-start justify-between gap-4">
+        <div>
+          <h2 className="font-headline-md text-headline-md text-on-surface">Control de Asistencia</h2>
+          <p className="font-body-sm text-body-sm text-on-surface-variant mt-1">
+            Escanea la cédula o llavero del miembro para registrar su entrada.
+          </p>
+        </div>
+        {/* NUEVO: Indicador de estado del puente */}
+        <div className={`flex items-center gap-2 px-3 py-1.5 rounded-full text-[12px] font-medium ${
+          bridgeStatus === 'connected'
+            ? 'bg-primary/10 text-primary border border-primary/20'
+            : 'bg-error/10 text-error border border-error/20'
+        }`}>
+          <span className={`w-2 h-2 rounded-full ${
+            bridgeStatus === 'connected' ? 'bg-primary animate-pulse' : 'bg-error'
+          }`}></span>
+          {bridgeStatus === 'connected' ? 'Puente conectado' : 'Puente desconectado'}
+        </div>
       </div>
 
+      {/* Formulario de Escaneo */}
       <div className="bg-surface-container rounded-xl border border-outline-variant p-6 mb-6 flex flex-col items-center gap-4">
         <span className="material-symbols-outlined text-primary text-[64px]">fingerprint</span>
         <form onSubmit={handleSubmit} id="attendance-form" className="w-full max-w-md">
@@ -146,6 +177,7 @@ export default function Attendance() {
         )}
       </div>
 
+      {/* Tabla de Asistentes */}
       <div className="bg-surface-container rounded-xl border border-outline-variant overflow-hidden">
         <div className="p-3 border-b border-outline-variant flex flex-col md:flex-row justify-between items-center gap-4 bg-surface-container-high/50">
           <div className="flex items-center gap-2">

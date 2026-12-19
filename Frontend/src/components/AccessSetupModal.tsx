@@ -29,23 +29,20 @@ export default function AccessSetupModal({ isOpen, onClose, member }: AccessSetu
     const formattedPhone = member.phone.startsWith('0') ? `58${member.phone.substring(1)}` : `58${member.phone}`;
     const cardUrl = `${window.location.origin}/access-card/${member.id}`;
     const text = `Hola ${member.fullName}, aquí tienes tu carnet digital de acceso al gimnasio. Guárdalo en tu teléfono para usarlo en la entrada: ${cardUrl}`;
-    
+
     // Reutilizamos la misma pestaña de WhatsApp para no saturar el navegador
     window.open(`https://wa.me/${formattedPhone}?text=${encodeURIComponent(text)}`, 'wa_window');
     showToast('✅ Abriendo WhatsApp Web con el carnet digital...');
   };
 
   const handleFingerprint = () => {
-    showToast('📡 Esperando que el cliente ponga el dedo en el lector...');
-    setTimeout(() => {
-      showToast('✅ Huella registrada con éxito en el puente local.');
-    }, 3000);
+    showToast('🔔 Módulo de huella en desarrollo. Próximamente disponible.');
   };
 
   return (
     <div className="fixed inset-0 z-[60] bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
       <div className="bg-surface-container rounded-2xl border border-outline-variant/50 w-full max-w-md flex flex-col shadow-[0_8px_32px_rgba(0,0,0,0.6)] overflow-hidden">
-        
+
         {/* Header Elegante */}
         <div className="flex justify-between items-center px-6 py-5 border-b border-outline-variant/50 bg-surface-container-low shrink-0">
           <div className="flex items-center gap-3">
@@ -64,7 +61,7 @@ export default function AccessSetupModal({ isOpen, onClose, member }: AccessSetu
 
         {/* Body con Tarjetas */}
         <div className="p-6 flex flex-col gap-4 bg-surface-container-lowest">
-          
+
           {/* Notificación Toast */}
           {toast && (
             <div className="bg-primary/5 border border-primary/20 text-primary text-sm rounded-lg px-4 py-3 flex items-center gap-2 font-medium animate-[fadeIn_0.3s_ease-out]">
@@ -75,8 +72,8 @@ export default function AccessSetupModal({ isOpen, onClose, member }: AccessSetu
 
           <div className="grid grid-cols-1 gap-3">
             {/* Tarjeta QR */}
-            <button 
-              onClick={handleSendQR} 
+            <button
+              onClick={handleSendQR}
               type="button"
               className="group flex items-center gap-4 p-4 bg-surface border-2 border-outline-variant/50 hover:border-primary hover:bg-primary/5 rounded-xl transition-all cursor-pointer text-left"
             >
@@ -90,8 +87,8 @@ export default function AccessSetupModal({ isOpen, onClose, member }: AccessSetu
             </button>
 
             {/* Tarjeta Huella */}
-            <button 
-              onClick={handleFingerprint} 
+            <button
+              onClick={handleFingerprint}
               type="button"
               className="group flex items-center gap-4 p-4 bg-surface border-2 border-outline-variant/50 hover:border-primary hover:bg-primary/5 rounded-xl transition-all cursor-pointer text-left"
             >
@@ -105,7 +102,7 @@ export default function AccessSetupModal({ isOpen, onClose, member }: AccessSetu
             </button>
           </div>
         </div>
-        
+
         {/* Footer informativo */}
         <div className="px-6 py-4 border-t border-outline-variant/50 bg-surface-container-low flex justify-center shrink-0">
           <p className="text-[11px] text-on-surface-variant text-center">
