@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import RenovationModal from '../components/RenovationModal';
 import { apiFetch, uploadProfilePicture } from '../lib/api';
 import { Link } from 'react-router-dom';
+import AccessSetupModal from '../components/AccessSetupModal';
 
 interface Member {
   id: string;
@@ -45,6 +46,8 @@ export default function Dashboard() {
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
   const [gymName, setGymName] = useState('CentralFit');
   const [activeRate, setActiveRate] = useState<number | null>(null); // NUEVO
+  const [accessModalOpen, setAccessModalOpen] = useState(false);
+  const [newMember, setNewMember] = useState<any>(null);
 
   const [form, setForm] = useState({
     fullName: '',
@@ -176,6 +179,10 @@ export default function Dashboard() {
         setIsSubmitting(false);
         return;
       }
+
+      // NUEVO: Guardamos el miembro nuevo y abrimos el modal de acceso
+      setNewMember(data.member);
+      setAccessModalOpen(true);
 
       setFormSuccess(`${form.fullName} fue registrado correctamente.`);
       setForm({
@@ -443,7 +450,7 @@ export default function Dashboard() {
               </div>
             </div>
 
-            <div className="flex flex-col gap-1.5 mb-2">
+            {/* <div className="flex flex-col gap-1.5 mb-2">
               <label className="font-label-sm text-label-sm text-on-surface-variant uppercase">Identificación Biométrica / QR (Próximamente)</label>
               <button
                 type="button"
@@ -453,7 +460,7 @@ export default function Dashboard() {
                 <span className="material-symbols-outlined">fingerprint</span>
                 Escanear huella o QR
               </button>
-            </div>
+            </div> */}
 
             <button
               type="submit"
@@ -468,14 +475,14 @@ export default function Dashboard() {
 
         {/* Attention Required Table */}
         <div className="lg:col-span-2 bg-surface-container rounded-xl border border-outline-variant overflow-hidden">
-          <div className="p-4 border-b border-outline-variant flex justify-between items-center bg-surface-container-high/50">
+          <div className="p-3 border-b border-outline-variant flex justify-between items-center bg-surface-container-high/50">
             <div className="flex items-center gap-2">
               <span className="material-symbols-outlined text-tertiary">notification_important</span>
               <h3 className="font-headline-md text-body-lg font-semibold text-on-surface">Requiere Atención</h3>
             </div>
           </div>
 
-          <div className="overflow-x-auto overflow-y-auto max-h-[420px]">
+          <div className="overflow-x-auto overflow-y-auto max-h-[320px]">
             {isLoading ? (
               <div className="flex items-center justify-center h-40 gap-2 text-on-surface-variant">
                 <span className="material-symbols-outlined animate-spin">sync</span>
@@ -563,6 +570,11 @@ export default function Dashboard() {
           planId: selectedMember.planId, 
           endDate: selectedMember.endDate 
         } : undefined}
+      />
+      <AccessSetupModal
+        isOpen={accessModalOpen}
+        onClose={() => setAccessModalOpen(false)}
+        member={newMember}
       />
     </>
   );

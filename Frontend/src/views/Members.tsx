@@ -209,7 +209,7 @@ export default function Members() {
           </div>
         </div>
 
-        <div className="overflow-x-auto overflow-y-auto max-h-[440px]">
+        <div className="overflow-x-auto overflow-y-auto max-h-[360px]">
           {isLoading ? (
             <div className="flex items-center justify-center h-40 gap-2 text-on-surface-variant">
               <span className="material-symbols-outlined animate-spin">sync</span>

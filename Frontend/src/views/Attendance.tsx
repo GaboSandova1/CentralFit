@@ -11,7 +11,6 @@ interface AttendanceRecord {
   time: string;
 }
 
-// NUEVO: Función para obtener la fecha de hoy en formato local (YYYY-MM-DD)
 const getLocalToday = () => {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -23,8 +22,35 @@ export default function Attendance() {
   const [isLoading, setIsLoading] = useState(true);
   const [flashMessage, setFlashMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedDate, setSelectedDate] = useState(getLocalToday()); // NUEVO
+  const [selectedDate, setSelectedDate] = useState(getLocalToday());
   const inputRef = useRef<HTMLInputElement>(null);
+
+  // NUEVO: Conexión al puente de Python usando WebSocket nativo
+  useEffect(() => {
+    const client = new WebSocket('ws://localhost:13254');
+
+    client.onopen = () => {
+      console.log('✅ Conectado al Puente de Huellas');
+    };
+
+    client.onmessage = (event: MessageEvent) => {
+      const cedulaRecibida = event.data.toString().trim();
+      console.log('📡 Huella recibida del puente:', cedulaRecibida);
+
+      // Ponemos la cédula automáticamente
+      setCedula(cedulaRecibida);
+
+      // Disparamos el envío del formulario automáticamente (como si diera Enter)
+      setTimeout(() => {
+        const form = document.getElementById('attendance-form') as HTMLFormElement;
+        if (form) form.requestSubmit();
+      }, 100);
+    };
+
+    return () => {
+      client.close();
+    };
+  }, []);
 
   const loadAttendances = async (date: string) => {
     try {
@@ -41,7 +67,7 @@ export default function Attendance() {
   useEffect(() => {
     loadAttendances(selectedDate);
     inputRef.current?.focus();
-  }, [selectedDate]); // Se recarga si cambia la fecha seleccionada
+  }, [selectedDate]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -68,8 +94,7 @@ export default function Attendance() {
         }
       } else {
         setFlashMessage({ type: 'success', text: `¡Bienvenido, ${data.member.fullName}! (${data.member.status})` });
-        // Si estamos viendo el día de hoy, actualizamos la tabla
-        if (selectedDate === getLocalToday()) loadAttendances(selectedDate); // NUEVO
+        if (selectedDate === getLocalToday()) loadAttendances(selectedDate);
       }
 
       setCedula('');
@@ -81,7 +106,6 @@ export default function Attendance() {
     }
   };
 
-  // Filtrado en el frontend por nombre o cédula
   const filteredAttendances = useMemo(() => {
     const q = searchQuery.toLowerCase();
     return attendances.filter(att =>
@@ -98,10 +122,9 @@ export default function Attendance() {
         </p>
       </div>
 
-      {/* Formulario de Escaneo */}
       <div className="bg-surface-container rounded-xl border border-outline-variant p-6 mb-6 flex flex-col items-center gap-4">
         <span className="material-symbols-outlined text-primary text-[64px]">fingerprint</span>
-        <form onSubmit={handleSubmit} className="w-full max-w-md">
+        <form onSubmit={handleSubmit} id="attendance-form" className="w-full max-w-md">
           <label className="font-label-md text-label-md text-on-surface-variant uppercase mb-2 block text-center">Cédula / Código QR</label>
           <input
             ref={inputRef}
@@ -123,9 +146,7 @@ export default function Attendance() {
         )}
       </div>
 
-      {/* Tabla de Asistentes */}
       <div className="bg-surface-container rounded-xl border border-outline-variant overflow-hidden">
-        {/* Header con Título, Buscador y Calendario */}
         <div className="p-3 border-b border-outline-variant flex flex-col md:flex-row justify-between items-center gap-4 bg-surface-container-high/50">
           <div className="flex items-center gap-2">
             <span className="material-symbols-outlined text-primary">group</span>
@@ -133,7 +154,6 @@ export default function Attendance() {
           </div>
           
           <div className="flex items-center gap-3 w-full md:w-auto">
-            {/* Buscador */}
             <div className="relative flex-1 md:w-64">
               <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[20px]">search</span>
               <input
@@ -144,7 +164,6 @@ export default function Attendance() {
                 onChange={(e) => setSearchQuery(e.target.value)}
               />
             </div>
-            {/* Calendario */}
             <input
               type="date"
               value={selectedDate}
@@ -154,7 +173,6 @@ export default function Attendance() {
           </div>
         </div>
 
-        {/* Tabla con Scroll Vertical Limitado */}
         <div className="overflow-x-auto overflow-y-auto max-h-[400px]">
           {isLoading ? (
             <div className="flex items-center justify-center h-32 gap-2 text-on-surface-variant">
