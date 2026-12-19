@@ -205,7 +205,7 @@ export default function SettingsModal({ isOpen, onClose, onSettingsSaved }: Sett
               <h3 className="font-label-md text-label-md text-on-surface uppercase tracking-wider">Ajustes Generales</h3>
             </div>
             <div className="bg-surface border border-outline-variant rounded-lg flex flex-col overflow-hidden">
-              
+
               {/* Selector de Tasa */}
               <div className="flex items-center justify-between p-card-gap hover:bg-surface-container transition-colors border-b border-outline-variant">
                 <div className="flex flex-col pr-4">

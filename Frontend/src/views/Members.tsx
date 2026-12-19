@@ -290,7 +290,7 @@ export default function Members() {
                             const text = `Hola ${member.fullName}, aquí tienes tu carnet digital de acceso al gimnasio. Guárdalo en tu teléfono para usarlo en la entrada: ${cardUrl}`;
                             window.open(`https://wa.me/${formattedPhone}?text=${encodeURIComponent(text)}`, '_blank');
                           }}
-                          className="w-8 h-8 rounded-lg hover:bg-secondary/20 hover:text-secondary flex items-center justify-center text-on-surface-variant transition-colors cursor-pointer" 
+                          className="w-8 h-8 rounded-lg hover:bg-secondary/20 hover:text-secondary flex items-center justify-center text-on-surface-variant transition-colors cursor-pointer"
                           title="Enviar Carnet Digital"
                           type="button"
                         >
@@ -322,29 +322,29 @@ export default function Members() {
           setDeleteModalOpen(true);
         }}
         onSaved={loadMembers}
-        member={selectedMember ? { 
-          dbId: selectedMember.id, 
-          fullName: selectedMember.fullName, 
-          cedula: selectedMember.cedula, 
-          phone: selectedMember.phone ?? '', 
+        member={selectedMember ? {
+          dbId: selectedMember.id,
+          fullName: selectedMember.fullName,
+          cedula: selectedMember.cedula,
+          phone: selectedMember.phone ?? '',
           photoUrl: selectedMember.photoUrl,
           initialWeight: selectedMember.initialWeight,
           currentWeight: selectedMember.currentWeight,
           birthDate: selectedMember.birthDate // <--- AGREGAR ESTO
         } : undefined}
       />
-      
+
       <RenovationModal
         isOpen={renovationModalOpen}
         onClose={() => setRenovationModalOpen(false)}
         onRenewed={loadMembers}
-        member={selectedMember ? { 
-          id: selectedMember.id, 
-          fullName: selectedMember.fullName, 
-          cedula: selectedMember.cedula, 
-          plan: selectedMember.plan, 
-          planId: selectedMember.planId, 
-          endDate: selectedMember.endDate 
+        member={selectedMember ? {
+          id: selectedMember.id,
+          fullName: selectedMember.fullName,
+          cedula: selectedMember.cedula,
+          plan: selectedMember.plan,
+          planId: selectedMember.planId,
+          endDate: selectedMember.endDate
         } : undefined}
       />
     </>

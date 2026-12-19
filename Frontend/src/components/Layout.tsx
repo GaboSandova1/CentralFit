@@ -11,7 +11,7 @@ export default function Layout() {
   const [renovationModalOpen, setRenovationModalOpen] = useState(false);
   const [settingsModalOpen, setSettingsModalOpen] = useState(false);
   const [userProfileModalOpen, setUserProfileModalOpen] = useState(false);
-  
+
   const [refreshTopbar, setRefreshTopbar] = useState(0);
   const [selectedMember, setSelectedMember] = useState<{ id: string; fullName: string; cedula: string; plan?: string | null; planId?: string | null; endDate?: string | null } | null>(null);
 
@@ -31,9 +31,9 @@ export default function Layout() {
         }}
         onOpenSettings={() => setSettingsModalOpen(true)}
       />
-      <Topbar 
-        onMenuClick={() => setSidebarOpen(true)} 
-        onOpenProfile={() => setUserProfileModalOpen(true)} 
+      <Topbar
+        onMenuClick={() => setSidebarOpen(true)}
+        onOpenProfile={() => setUserProfileModalOpen(true)}
         refreshTrigger={refreshTopbar}
         onNotificationClick={handleNotificationClick}
       />
@@ -42,13 +42,13 @@ export default function Layout() {
           <Outlet /> {/* Aquí se renderiza Dashboard, Members, etc. */}
         </div>
       </main>
-      
-      <RenovationModal 
-        isOpen={renovationModalOpen} 
-        onClose={() => setRenovationModalOpen(false)} 
+
+      <RenovationModal
+        isOpen={renovationModalOpen}
+        onClose={() => setRenovationModalOpen(false)}
         member={selectedMember || undefined}
       />
-      
+
       <SettingsModal
         isOpen={settingsModalOpen}
         onClose={() => setSettingsModalOpen(false)}

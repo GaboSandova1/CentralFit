@@ -47,7 +47,7 @@ export default function Topbar({ onMenuClick, onOpenProfile, refreshTrigger, onN
       .then((res) => res.json())
       .then((members: Member[]) => {
         setAttentionList(members.filter((m) => ['por_vencer', 'vencido', 'en_gracia'].includes(m.status)));
-        
+
         // NUEVO: Filtrar quienes cumplen años hoy
         const today = new Date();
         const todayMonth = today.getMonth();
@@ -98,7 +98,7 @@ export default function Topbar({ onMenuClick, onOpenProfile, refreshTrigger, onN
             <span className="material-symbols-outlined">menu</span>
           </button>
         </div>
-        
+
         <div className="flex items-center gap-4">
           <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface-container-high border border-outline-variant text-on-surface-variant font-label-sm text-label-sm">
             <span className="material-symbols-outlined text-primary text-[16px]">payments</span>
@@ -106,8 +106,8 @@ export default function Topbar({ onMenuClick, onOpenProfile, refreshTrigger, onN
           </div>
 
           {/* Botón de Pago de Suscripción */}
-          <button 
-            onClick={() => setPaymentModalOpen(true)} 
+          <button
+            onClick={() => setPaymentModalOpen(true)}
             className="hidden sm:flex items-center gap-1 text-primary border border-primary/50 rounded-full px-3 py-1.5 hover:bg-primary/10 transition-colors text-sm cursor-pointer"
             title="Datos para pagar tu mensualidad"
             type="button"
@@ -131,7 +131,7 @@ export default function Topbar({ onMenuClick, onOpenProfile, refreshTrigger, onN
               <>
                 <div className="fixed inset-0 z-30" onClick={() => setNotificationsOpen(false)}></div>
                 <div className="absolute right-0 top-full mt-2 w-72 bg-surface-container border border-outline-variant rounded-lg shadow-xl z-40 overflow-hidden">
-                  
+
                   {/* Sección Cumpleaños */}
                   {birthdayList.length > 0 && (
                     <>

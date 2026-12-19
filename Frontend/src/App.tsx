@@ -84,7 +84,7 @@ export default function App() {
         <Route path="/register" element={<RegisterWrapper />} />
         <Route path="/superadminlogin" element={<SuperAdminLoginWrapper />} />
         <Route path="/superadmin" element={<SuperAdminWrapper />} />
-        
+
         {/* NUEVO: Rutas protegidas que usan el Layout */}
         <Route element={<ProtectedRoute />}>
           <Route element={<Layout />}>

@@ -28,10 +28,10 @@ export function generateInvoicePDF(data: InvoiceData) {
   doc.setFontSize(20);
   doc.setFont("helvetica", "bold");
   doc.text(data.gymName, margin, 20);
-  
+
   doc.setFontSize(10);
   doc.setFont("helvetica", "normal");
-  doc.text(`RIF: J-12345678-9 (Reemplazar)`, margin, 27); 
+  doc.text(`RIF: J-12345678-9 (Reemplazar)`, margin, 27);
   doc.text(`Dirección: ${data.gymAddress}`, margin, 32);
   doc.text(`Teléfono: ${data.gymPhone}`, margin, 37);
 
@@ -43,7 +43,7 @@ export function generateInvoicePDF(data: InvoiceData) {
   doc.setFontSize(16);
   doc.setFont("helvetica", "bold");
   doc.text("FACTURA / RECIBO DE PAGO", pageWidth - margin, 20, { align: "right" });
-  
+
   doc.setFontSize(10);
   doc.setFont("helvetica", "normal");
   doc.text(`N°: ${data.invoiceNumber}`, pageWidth - margin, 27, { align: "right" });
@@ -53,7 +53,7 @@ export function generateInvoicePDF(data: InvoiceData) {
   doc.setFontSize(12);
   doc.setFont("helvetica", "bold");
   doc.text("DATOS DEL CLIENTE", margin, 55);
-  
+
   doc.setFontSize(10);
   doc.setFont("helvetica", "normal");
   doc.text(`Nombre: ${data.memberName}`, margin, 62);
@@ -99,7 +99,7 @@ export function generateInvoicePDF(data: InvoiceData) {
   doc.setDrawColor(150);
   doc.line(margin, finalY + 40, margin + 60, finalY + 40);
   doc.line(pageWidth - margin - 60, finalY + 40, pageWidth - margin, finalY + 40);
-  
+
   doc.setFontSize(10);
   doc.text("Firma del Cliente", margin, finalY + 46);
   doc.text("Sello y Firma del Gimnasio", pageWidth - margin - 60, finalY + 46);

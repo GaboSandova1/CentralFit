@@ -111,7 +111,7 @@ export default function TermsAndConditionsModal({ isOpen, onClose }: TermsAndCon
   return (
     <div className="fixed inset-0 z-[60] bg-black/60 backdrop-blur-md flex items-center justify-center p-4">
       <div className="bg-surface-container rounded-2xl border border-outline-variant/50 w-full max-w-3xl max-h-[85vh] flex flex-col shadow-[0_8px_32px_rgba(0,0,0,0.6)] animate-[fadeIn_0.2s_ease-out]">
-        
+
         {/* Modal Header */}
         <div className="flex justify-between items-center px-6 py-5 border-b border-outline-variant/50 bg-surface-container-low shrink-0 rounded-t-2xl">
           <div className="flex items-center gap-3">
@@ -123,9 +123,9 @@ export default function TermsAndConditionsModal({ isOpen, onClose }: TermsAndCon
               <p className="font-body-sm text-[13px] text-on-surface-variant mt-0.5">Reglamentos y normativas de la plataforma</p>
             </div>
           </div>
-          <button 
-            onClick={onClose} 
-            aria-label="Close modal" 
+          <button
+            onClick={onClose}
+            aria-label="Close modal"
             type="button"
             className="w-8 h-8 flex items-center justify-center rounded-full text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors focus:outline-none cursor-pointer"
           >
@@ -142,8 +142,8 @@ export default function TermsAndConditionsModal({ isOpen, onClose }: TermsAndCon
 
         {/* Modal Footer */}
         <div className="px-6 py-4 border-t border-outline-variant/50 bg-surface-container-low flex justify-end shrink-0 rounded-b-2xl">
-          <button 
-            onClick={onClose} 
+          <button
+            onClick={onClose}
             type="button"
             className="px-6 py-2.5 bg-primary text-on-primary rounded-lg font-label-md text-[14px] hover:bg-primary-fixed hover:-translate-y-0.5 transition-all shadow-md shadow-primary/10 cursor-pointer flex items-center gap-2"
           >

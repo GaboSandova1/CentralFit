@@ -11,6 +11,9 @@ interface AttendanceRecord {
   time: string;
 }
 
+const checkInInFlight = useRef(false);
+const lastScanRef = useRef<{ cedula: string; at: number } | null>(null);
+
 const getLocalToday = () => {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -45,10 +48,12 @@ export default function Attendance() {
 
   // Función que registra la asistencia (usada por WebSocket y por el form)
   const performCheckIn = useCallback(async (cedula: string) => {
+    if (checkInInFlight.current) return;
     if (cedula.length < 7 || cedula.length > 8) {
       setFlashMessage({ type: 'error', text: 'Cédula inválida. Debe tener 7 u 8 números.' });
       return;
     }
+    checkInInFlight.current = true;
 
     try {
       const res = await apiFetch('/attendance', {
@@ -70,6 +75,8 @@ export default function Attendance() {
     } catch {
       setFlashMessage({ type: 'error', text: 'No se pudo conectar con el servidor.' });
       setTimeout(() => setFlashMessage(null), 3000);
+    } finally {
+      checkInInFlight.current = false;
     }
   }, []);
 
@@ -96,9 +103,11 @@ export default function Attendance() {
 
       ws.onmessage = (event: MessageEvent) => {
         const cedulaRecibida = event.data.toString().trim();
-        if (cedulaRecibida.length >= 7 && cedulaRecibida.length <= 8) {
-          performCheckIn(cedulaRecibida);
-        }
+        if (cedulaRecibida.length < 7 || cedulaRecibida.length > 8) return;
+        const now = Date.now();
+        if (lastScanRef.current?.cedula === cedulaRecibida && now - lastScanRef.current.at < 2000) return;
+        lastScanRef.current = { cedula: cedulaRecibida, at: now };
+        performCheckIn(cedulaRecibida);
       };
 
       ws.onerror = () => {
@@ -184,7 +193,7 @@ export default function Attendance() {
             <span className="material-symbols-outlined text-primary">group</span>
             <h3 className="font-headline-md text-body-lg font-semibold text-on-surface">Asistencia del Día</h3>
           </div>
-          
+
           <div className="flex items-center gap-3 w-full md:w-auto">
             <div className="relative flex-1 md:w-64">
               <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[20px]">search</span>

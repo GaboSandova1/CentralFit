@@ -11,7 +11,7 @@ interface Member {
   phone: string | null;
   photoUrl: string | null;
   plan: string | null;
-  planId?: string | null; 
+  planId?: string | null;
   endDate: string | null;
   status: 'sin_plan' | 'activo' | 'por_vencer' | 'en_gracia' | 'vencido';
 }
@@ -74,7 +74,7 @@ export default function Dashboard() {
       if (!membersRes.ok || !plansRes.ok) throw new Error();
       setMembers(await membersRes.json());
       setPlans(await plansRes.json());
-      
+
       if (meRes.ok) {
         const meData = await meRes.json();
         if (meData.gym?.name) setGymName(meData.gym.name);
@@ -206,23 +206,23 @@ export default function Dashboard() {
   const handleSendWhatsApp = (member: Member) => {
     if (!member.phone) return;
     const formattedPhone = member.phone.startsWith('0') ? `58${member.phone.substring(1)}` : `58${member.phone}`;
-    
-    const endDate = member.endDate 
+
+    const endDate = member.endDate
       ? new Date(member.endDate).toLocaleDateString('es-VE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
       : 'pronto';
-    
+
     const text = `Buen día, estimad@ ${member.fullName}, les escribe el equipo de ${gymName}. Queremos comunicarle por este medio que se aproxima su fecha de pago, el día ${endDate}. Le esperamos en nuestra recepción para mantenerle al día y seguir con sus entrenamientos, y así seguir disfrutando de nuestras instalaciones. \n\nLe deseamos un excelente día`;
-    
+
     window.open(`https://wa.me/${formattedPhone}?text=${encodeURIComponent(text)}`, '_blank');
   };
 
   // NUEVO: Calcular si el método seleccionado es en Bs
   const isBsMethod = (method: string) => method !== 'Efectivo' && method !== 'Zelle' && method !== 'Binance';
-  
+
   const selectedPlanData = plans.find(p => p.id === form.planId);
-  
+
   // NUEVO: Precio a mostrar dependiendo del método
-  const planPriceUsd = selectedPlanData 
+  const planPriceUsd = selectedPlanData
     ? (isBsMethod(form.method) && selectedPlanData.priceUsdBs ? Number(selectedPlanData.priceUsdBs) : Number(selectedPlanData.priceUsd))
     : 0;
   const planPriceBs = activeRate ? planPriceUsd * activeRate : 0;
@@ -537,7 +537,7 @@ export default function Dashboard() {
                                 setSelectedMember(member);
                                 setRenovationModalOpen(true);
                               } else {
-                                handleSendWhatsApp(member); 
+                                handleSendWhatsApp(member);
                               }
                             }}
                             className={`flex items-center gap-1 font-label-sm transition-colors text-[14px] ${
@@ -562,13 +562,13 @@ export default function Dashboard() {
         isOpen={renovationModalOpen}
         onClose={() => setRenovationModalOpen(false)}
         onRenewed={loadData}
-        member={selectedMember ? { 
-          id: selectedMember.id, 
-          fullName: selectedMember.fullName, 
-          cedula: selectedMember.cedula, 
-          plan: selectedMember.plan, 
-          planId: selectedMember.planId, 
-          endDate: selectedMember.endDate 
+        member={selectedMember ? {
+          id: selectedMember.id,
+          fullName: selectedMember.fullName,
+          cedula: selectedMember.cedula,
+          plan: selectedMember.plan,
+          planId: selectedMember.planId,
+          endDate: selectedMember.endDate
         } : undefined}
       />
       <AccessSetupModal

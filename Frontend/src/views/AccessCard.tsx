@@ -26,7 +26,7 @@ export default function AccessCard() {
   return (
     <div className="bg-surface text-on-surface min-h-screen flex flex-col items-center justify-center p-4">
       <div className="bg-surface-container rounded-2xl border border-outline-variant shadow-2xl p-8 flex flex-col items-center gap-4 max-w-sm w-full">
-        
+
         <div className="flex flex-col items-center gap-2">
           <span className="material-symbols-outlined text-primary text-[40px]">fitness_center</span>
           <h1 className="font-headline-md text-xl font-bold text-primary">{member.gymName}</h1>

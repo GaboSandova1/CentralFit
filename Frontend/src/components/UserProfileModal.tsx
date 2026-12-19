@@ -78,7 +78,7 @@ export default function UserProfileModal({ isOpen, onClose, onProfileUpdated }: 
         body: JSON.stringify({ photoUrl: url }),
       });
       if (!response.ok) throw new Error();
-      onProfileUpdated?.(); 
+      onProfileUpdated?.();
     } catch {
       setError('No se pudo subir la foto. Intenta de nuevo.');
     } finally {
@@ -161,11 +161,11 @@ export default function UserProfileModal({ isOpen, onClose, onProfileUpdated }: 
                   )}
                 </div>
               </div>
-              <input 
-                type="file" 
-                accept="image/*" 
-                className="absolute inset-0 opacity-0 cursor-pointer" 
-                onChange={handlePhotoChange} 
+              <input
+                type="file"
+                accept="image/*"
+                className="absolute inset-0 opacity-0 cursor-pointer"
+                onChange={handlePhotoChange}
                 disabled={isUploading}
               />
             </div>

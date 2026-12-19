@@ -57,7 +57,7 @@ export default function RenovationModal({ isOpen, onClose, onRenewed, member }: 
   const [plans, setPlans] = useState<Plan[]>([]);
   const [selectedPlanId, setSelectedPlanId] = useState('');
   const [startDate, setStartDate] = useState(new Date().toISOString().slice(0, 10));
-  
+
   // Ahora guardaremos la tasa activa (ya sea BCV o Euro) y el tipo
   const [activeRate, setActiveRate] = useState<number | null>(null);
   const [rateLoading, setRateLoading] = useState(true);
@@ -78,7 +78,7 @@ export default function RenovationModal({ isOpen, onClose, onRenewed, member }: 
 
   useEffect(() => {
     if (!isOpen) return;
-    
+
     // Cargar planes, tasa y configuración al mismo tiempo
     Promise.all([
       apiFetch('/plans').then(res => res.json()),
@@ -116,17 +116,17 @@ export default function RenovationModal({ isOpen, onClose, onRenewed, member }: 
   if (!isOpen) return null;
 
   const selectedPlan = plans.find((p) => p.id === selectedPlanId);
-  
+
   // Determinar si en los pagos actuales hay alguno en Bs
   const hasBsPayment = payments.some(p => isBsMethod(p.method));
-  
+
   // Precio objetivo en USD: si hay pago en Bs y el plan tiene priceUsdBs, lo usamos. Si no, priceUsd normal.
-  const targetPlanPriceUsd = selectedPlan 
+  const targetPlanPriceUsd = selectedPlan
     ? (hasBsPayment && selectedPlan.priceUsdBs ? Number(selectedPlan.priceUsdBs) : Number(selectedPlan.priceUsd))
     : 0;
-    
+
   const planPriceBs = activeRate ? targetPlanPriceUsd * activeRate : 0;
-  
+
   const endDatePreview = selectedPlan
     ? formatDMY(new Date(new Date(startDate).getTime() + selectedPlan.durationDays * 24 * 60 * 60 * 1000))
     : '';
@@ -159,12 +159,12 @@ export default function RenovationModal({ isOpen, onClose, onRenewed, member }: 
   // Función para mostrar el texto del monto faltante/excedido
   const displayRemaining = () => {
     if (isExactMatch) return allUsd ? '$0.00 USD' : 'Bs. 0.00';
-    
+
     if (allUsd) return `$${Math.abs(remainingUsdRounded).toFixed(2)} USD`;
     if (allBs) return `Bs. ${Math.abs(remainingBsRounded).toFixed(2)}`;
-    
+
     if (Math.abs(remainingUsd) < 0.01) return `Bs. ${Math.abs(remainingBsRounded).toFixed(2)}`;
-    
+
     return `$${Math.abs(remainingUsdRounded).toFixed(2)} USD`;
   };
 
@@ -186,9 +186,9 @@ export default function RenovationModal({ isOpen, onClose, onRenewed, member }: 
         setSearchedMember(null);
         return;
       }
-      setSearchedMember({ 
-        id: exactMatch.id, 
-        fullName: exactMatch.fullName, 
+      setSearchedMember({
+        id: exactMatch.id,
+        fullName: exactMatch.fullName,
         cedula: exactMatch.cedula,
         plan: exactMatch.plan,
         planId: exactMatch.planId,
@@ -395,8 +395,8 @@ export default function RenovationModal({ isOpen, onClose, onRenewed, member }: 
           <div className="space-y-3">
             <div className="flex justify-between items-center">
               <label className="font-label-md text-label-sm text-on-surface uppercase">Métodos de Pago</label>
-              <button 
-                onClick={addPaymentMethod} 
+              <button
+                onClick={addPaymentMethod}
                 type="button"
                 className="text-primary hover:text-primary-container transition-colors flex items-center gap-1 text-label-sm font-label-md cursor-pointer"
               >
@@ -412,8 +412,8 @@ export default function RenovationModal({ isOpen, onClose, onRenewed, member }: 
                   <div className="flex items-center gap-2">
                     <span className="text-label-sm text-on-surface-variant font-label-md">Pago {index + 1}</span>
                     {payments.length > 1 && (
-                      <button 
-                        onClick={() => removePaymentMethod(pay.id)} 
+                      <button
+                        onClick={() => removePaymentMethod(pay.id)}
                         className="ml-auto text-error/80 hover:text-error transition-colors cursor-pointer"
                         title="Quitar método"
                         type="button"
@@ -422,7 +422,7 @@ export default function RenovationModal({ isOpen, onClose, onRenewed, member }: 
                       </button>
                     )}
                   </div>
-                  
+
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                     <div className="flex flex-col space-y-1">
                       <select
@@ -476,14 +476,14 @@ export default function RenovationModal({ isOpen, onClose, onRenewed, member }: 
               <span className="font-label-md text-label-sm text-on-surface-variant uppercase">Precio del Plan</span>
               <div className="text-right">
                 <span className="font-body-md text-body-md text-on-surface block">
-                  {hasBsPayment && selectedPlan?.priceUsdBs 
-                    ? `$${targetPlanPriceUsd.toFixed(2)} USD (P. Bs)` 
+                  {hasBsPayment && selectedPlan?.priceUsdBs
+                    ? `$${targetPlanPriceUsd.toFixed(2)} USD (P. Bs)`
                     : `$${targetPlanPriceUsd.toFixed(2)} USD`}
                 </span>
                 {isMixed && activeRate && <span className="font-body-sm text-body-sm text-on-surface-variant block">Bs. {planPriceBs.toFixed(2)}</span>}
               </div>
             </div>
-            
+
             <div className="flex justify-between items-center">
               <span className="font-label-md text-label-sm text-on-surface-variant uppercase">Total Abonado</span>
               <div className="text-right">
@@ -492,9 +492,9 @@ export default function RenovationModal({ isOpen, onClose, onRenewed, member }: 
                 {totalPaidUsd === 0 && totalPaidBs === 0 && <span className="font-body-md text-body-md text-on-surface-variant block">$0.00 / Bs. 0.00</span>}
               </div>
             </div>
-            
+
             <div className="border-t border-outline-variant my-1"></div>
-            
+
             <div className="flex justify-between items-center">
               <span className={`font-label-md text-label-sm uppercase font-bold ${isExactMatch ? 'text-primary' : remainingUsd > 0 ? 'text-tertiary' : 'text-error'}`}>
                 {isExactMatch ? 'Cuadre Exacto' : remainingUsd > 0 ? 'Falta Pagar' : 'Excedido'}

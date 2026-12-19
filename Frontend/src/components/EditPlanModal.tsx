@@ -116,7 +116,7 @@ export default function EditPlanModal({ isOpen, onClose, onSaved, plan }: EditPl
                 onChange={(e) => setName(e.target.value)}
               />
             </div>
-            
+
             <div className="flex flex-col gap-2">
               <label className="text-label-md font-label-md text-on-surface">Duración (Días)</label>
               <div className="flex items-center bg-surface-container-low border border-outline-variant rounded-lg px-3">
@@ -146,7 +146,7 @@ export default function EditPlanModal({ isOpen, onClose, onSaved, plan }: EditPl
                   {bsEstimate ? `≈ Bs ${bsEstimate}` : 'Tasa no disponible'}
                 </p>
               </div>
-              
+
               <div className="flex flex-col gap-2">
                 <label className="text-label-md font-label-md text-on-surface">Precio Pago Móvil (USD)</label>
                 <div className="flex items-center bg-surface-container-low border border-outline-variant rounded-lg px-3">

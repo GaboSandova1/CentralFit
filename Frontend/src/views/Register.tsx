@@ -468,9 +468,9 @@ export default function Register({ onRegisterComplete, onClose }: RegisterProps)
       </main>
 
       {/* MODAL DE TÉRMINOS Y CONDICIONES (Importado) */}
-      <TermsAndConditionsModal 
-        isOpen={showTermsModal} 
-        onClose={() => setShowTermsModal(false)} 
+      <TermsAndConditionsModal
+        isOpen={showTermsModal}
+        onClose={() => setShowTermsModal(false)}
       />
     </div>
   );

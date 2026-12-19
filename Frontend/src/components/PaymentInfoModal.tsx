@@ -13,7 +13,7 @@ export default function PaymentInfoModal({ isOpen, onClose }: PaymentInfoModalPr
   return (
     <div className="fixed inset-0 z-[60] bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
       <div className="bg-surface-container rounded-2xl border border-outline-variant/50 w-full max-w-3xl flex flex-col shadow-[0_8px_32px_rgba(0,0,0,0.6)] animate-[fadeIn_0.2s_ease-out] max-h-[90vh]">
-        
+
         {/* Modal Header */}
         <div className="flex justify-between items-center px-6 py-3 border-b border-outline-variant/50 bg-surface-container-low shrink-0 rounded-t-2xl">
           <div className="flex items-center gap-3">
@@ -38,14 +38,14 @@ export default function PaymentInfoModal({ isOpen, onClose }: PaymentInfoModalPr
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            
+
             {/* Tarjeta Socio 1: Gabo */}
             <div className="bg-surface rounded-xl p-4 border border-outline-variant/50 flex flex-col items-center gap-3">
               <div className="w-full flex items-center gap-2 border-b border-outline-variant/50 pb-2 mb-1">
                 <span className="material-symbols-outlined text-primary text-[20px]">person</span>
                 <h3 className="font-label-md text-on-surface uppercase tracking-wider text-sm">Gabriel Sandoval</h3>
               </div>
-              
+
               <div className="bg-white rounded-lg p-2 shadow-md">
                 <img src={qrGabo} alt="QR Gabriel" className="w-32 h-32 object-contain" />
               </div>
@@ -65,7 +65,7 @@ export default function PaymentInfoModal({ isOpen, onClose }: PaymentInfoModalPr
                 <span className="material-symbols-outlined text-primary text-[20px]">person</span>
                 <h3 className="font-label-md text-on-surface uppercase tracking-wider text-sm">Dustin López</h3>
               </div>
-              
+
               <div className="bg-white rounded-lg p-2 shadow-md">
                 <img src={qrDustin} alt="QR Dustin" className="w-32 h-32 object-contain" />
               </div>

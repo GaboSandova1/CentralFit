@@ -12,10 +12,10 @@ export default function NotFound() {
       <span className="material-symbols-outlined absolute bottom-[10%] right-[10%] text-primary/10 text-[150px] animate-[bounce_4s_ease-in-out_infinite] hidden md:block">sports_gymnastics</span>
 
       <main className="relative z-10 flex flex-col items-center text-center max-w-2xl">
-        
+
         {/* Escena del 404 Animada */}
         <div className="flex items-center justify-center gap-2 md:gap-4 mb-8 select-none">
-          
+
           {/* Primer 4 (Tiembla) */}
           <h1 className="font-headline-xl text-[100px] md:text-[160px] font-black text-primary leading-none tracking-tighter drop-shadow-[0_0_25px_rgba(44,195,107,0.4)] animate-[wiggle_1.5s_ease-in-out_infinite]">
             4
@@ -30,7 +30,7 @@ export default function NotFound() {
               <circle cx="50" cy="50" r="38" fill="none" stroke="#2cc36b" strokeWidth="3" opacity="0.8" />
               {/* Agujero central (El centro del 0, color de fondo) */}
               <circle cx="50" cy="50" r="15" fill="#0f141a" />
-              
+
               {/* Texto "20kg" en el disco */}
               <text x="50" y="32" fontSize="9" fill="#003919" textAnchor="middle" fontWeight="bold">20kg</text>
               <text x="50" y="75" fontSize="6" fill="#003919" textAnchor="middle" fontWeight="bold">CENTRALFIT</text>
@@ -54,8 +54,8 @@ export default function NotFound() {
             Parece que te saltaste el día de pierna... o más bien, esta página no existe o fue movida. ¡No te rindas, vuelve a la rutina principal!
           </p>
 
-          <Link 
-            to="/dashboard" 
+          <Link
+            to="/dashboard"
             className="flex items-center gap-2 px-6 py-3 bg-primary text-on-primary font-label-md text-label-md rounded-lg hover:bg-primary-fixed transition-all duration-200 shadow-[0_4px_12px_rgba(81,224,132,0.25)] hover:-translate-y-0.5 active:translate-y-0 active:shadow-none cursor-pointer mt-2"
           >
             <span className="material-symbols-outlined">home</span>

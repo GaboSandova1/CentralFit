@@ -54,12 +54,12 @@ export default function Reports() {
   const [rate, setRate] = useState<ExchangeRate | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  
+
   // Estados de filtro
   const [range, setRange] = useState<'today' | 'week' | 'month' | 'year' | 'custom'>('month');
   const [customStart, setCustomStart] = useState('');
   const [customEnd, setCustomEnd] = useState('');
-  
+
   const [hoveredMethod, setHoveredMethod] = useState<string | null>(null);
 
   const loadData = async (selectedRange: string, start?: string, end?: string) => {
@@ -130,7 +130,7 @@ export default function Reports() {
             Resumen financiero y operativo del gimnasio.
           </p>
         </div>
-        
+
         {/* Selector de Rango de Fechas Mejorado */}
         <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2">
           <div className="flex items-center gap-2 px-3 py-2 bg-surface-container border border-outline-variant rounded-md">
@@ -150,15 +150,15 @@ export default function Reports() {
 
           {range === 'custom' && (
             <div className="flex items-center gap-2">
-              <input 
-                type="date" 
+              <input
+                type="date"
                 value={customStart}
                 onChange={(e) => setCustomStart(e.target.value)}
                 className="bg-surface-container border border-outline-variant rounded-md px-2 py-1.5 text-on-surface text-sm focus:outline-none focus:border-primary [color-scheme:dark]"
               />
               <span className="text-on-surface-variant">-</span>
-              <input 
-                type="date" 
+              <input
+                type="date"
                 value={customEnd}
                 onChange={(e) => setCustomEnd(e.target.value)}
                 className="bg-surface-container border border-outline-variant rounded-md px-2 py-1.5 text-on-surface text-sm focus:outline-none focus:border-primary [color-scheme:dark]"
@@ -186,7 +186,7 @@ export default function Reports() {
             <span className="font-headline-md text-[22px] font-bold text-on-surface">
               {isLoading ? '—' : `Bs ${summary?.totalBs.toLocaleString('es-VE') ?? 0}`}
             </span>
-            
+
             {/* NUEVO: Equivalentes calculados a partir del total en Bs */}
             <div className="text-[11px] text-on-surface-variant font-label-sm mt-2">
               {!isLoading && rate ? (
@@ -402,8 +402,8 @@ export default function Reports() {
               </div>
               <div className="mt-4 grid grid-cols-2 gap-y-2 gap-x-4 text-[11px] font-label-sm">
                 {methodPercentages.map(({ method, percentage }) => (
-                  <div 
-                    key={method} 
+                  <div
+                    key={method}
                     className="flex items-center gap-2 cursor-pointer transition-opacity"
                     style={{ opacity: hoveredMethod && hoveredMethod !== method ? 0.3 : 1 }}
                     onMouseEnter={() => setHoveredMethod(method)}

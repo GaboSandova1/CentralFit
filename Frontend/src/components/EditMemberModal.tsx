@@ -69,10 +69,10 @@ export default function EditMemberModal({ isOpen, onClose, onOpenDelete, onSaved
     try {
       const response = await apiFetch(`/members/${member.dbId}`, {
         method: 'PATCH',
-        body: JSON.stringify({ 
-          fullName, 
-          cedula, 
-          phone, 
+        body: JSON.stringify({
+          fullName,
+          cedula,
+          phone,
           photoUrl,
           initialWeight: initialWeight || null,
           currentWeight: currentWeight || null,
@@ -131,11 +131,11 @@ export default function EditMemberModal({ isOpen, onClose, onOpenDelete, onSaved
                     )}
                   </div>
                 </div>
-                <input 
-                  type="file" 
-                  accept="image/*" 
-                  className="absolute inset-0 opacity-0 cursor-pointer" 
-                  onChange={handlePhotoChange} 
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="absolute inset-0 opacity-0 cursor-pointer"
+                  onChange={handlePhotoChange}
                   disabled={isUploading}
                 />
               </div>
@@ -149,7 +149,7 @@ export default function EditMemberModal({ isOpen, onClose, onOpenDelete, onSaved
                 </div>
               </div>
             </div>
-            
+
             {/* Personal Details Grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {/* Full Name */}

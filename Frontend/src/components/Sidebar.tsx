@@ -53,7 +53,7 @@ export default function Sidebar({ isOpen, onClose, onOpenRenovation, onOpenSetti
             <span className="material-symbols-outlined">close</span>
           </button>
         </div>
-        
+
         <ul className="flex-1 px-4 space-y-1">
           {navItems.map((item) => {
             const isActive = location.pathname.startsWith(item.path);
@@ -80,9 +80,9 @@ export default function Sidebar({ isOpen, onClose, onOpenRenovation, onOpenSetti
             );
           })}
         </ul>
-        
+
         <div className="px-4 mt-auto space-y-4">
-          <button 
+          <button
             onClick={onOpenRenovation}
             type="button"
             className="w-full flex items-center justify-center gap-2 py-2.5 px-3 bg-primary-container text-on-primary-container font-headline-md text-label-md rounded-lg hover:opacity-90 transition-all active:scale-95 mb-4 cursor-pointer"
@@ -94,7 +94,7 @@ export default function Sidebar({ isOpen, onClose, onOpenRenovation, onOpenSetti
             </div>
           </button>
           <div className="border-t border-outline-variant/50 pt-4 space-y-1">
-            <a 
+            <a
               onClick={onOpenSettings}
               className="flex items-center gap-3 px-4 py-2 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors duration-200 cursor-pointer"
             >
