@@ -15,12 +15,15 @@ router.get('/', async (req: AuthRequest, res) => {
     orderBy: [{ durationUnit: 'asc' }, { durationValue: 'asc' }],
   });
 
-  const counts = await prisma.subscription.groupBy({
-    by: ['planId'],
+  const activeSubscriptions = await prisma.subscription.findMany({
     where: { endDate: { gte: new Date() }, plan: { gymId: req.gymId } },
-    _count: true,
+    select: { planId: true, memberId: true },
+    distinct: ['planId', 'memberId'],
   });
-  const countMap = new Map(counts.map((c) => [c.planId, c._count]));
+  const countMap = new Map<string, number>();
+  for (const { planId } of activeSubscriptions) {
+    countMap.set(planId, (countMap.get(planId) ?? 0) + 1);
+  }
 
   let rate: { usdToBs: number; eurToBs: number | null } | null = null;
   try {

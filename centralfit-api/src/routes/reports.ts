@@ -6,6 +6,29 @@ import { requireAuth, AuthRequest } from '../middleware/auth';
 const router = Router();
 router.use(requireAuth);
 
+const parseLocalDate = (value: string): Date | null => {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (!match) return null;
+
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const date = new Date(year, month - 1, day);
+  if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) return null;
+  return date;
+};
+
+const parseLocalDateRange = (startValue: unknown, endValue: unknown) => {
+  if (typeof startValue !== 'string' || typeof endValue !== 'string') return null;
+
+  const start = parseLocalDate(startValue);
+  const end = parseLocalDate(endValue);
+  if (!start || !end || start > end) return null;
+
+  end.setHours(23, 59, 59, 999);
+  return { start, end };
+};
+
 // Ruta /summary actualizada
 router.get('/summary', async (req: AuthRequest, res) => {
   if (!req.gymId) return res.status(401).json({ error: 'No autorizado' });
@@ -13,14 +36,11 @@ router.get('/summary', async (req: AuthRequest, res) => {
   const { range, startDate: qStart, endDate: qEnd } = req.query;
   const dateFilter: any = {};
 
-  if (qStart && qEnd) {
-    // Rango personalizado
-    const start = new Date(qStart as string);
-    start.setHours(0, 0, 0, 0);
-    const end = new Date(qEnd as string);
-    end.setHours(23, 59, 59, 999);
-    dateFilter.gte = start;
-    dateFilter.lte = end;
+  if (qStart !== undefined || qEnd !== undefined) {
+    const dateRange = parseLocalDateRange(qStart, qEnd);
+    if (!dateRange) return res.status(400).json({ error: 'Rango de fechas inválido' });
+    dateFilter.gte = dateRange.start;
+    dateFilter.lte = dateRange.end;
   } else {
     // Rangos predefinidos
     let start = new Date();
@@ -97,18 +117,18 @@ router.get('/transactions', async (req: AuthRequest, res) => {
 
   const where: Record<string, unknown> = { subscription: subscriptionFilter };
 
-  if (method && typeof method === 'string') {
+  if (method === 'Pago Móvil' || method === 'Pago Movil') {
+    where.method = { in: ['Pago Móvil', 'Pago Movil'] };
+  } else if (method && typeof method === 'string') {
     where.method = method;
   }
 
   const dateFilter: any = {};
-  if (qStart && qEnd) {
-    const start = new Date(qStart as string);
-    start.setHours(0, 0, 0, 0);
-    const end = new Date(qEnd as string);
-    end.setHours(23, 59, 59, 999);
-    dateFilter.gte = start;
-    dateFilter.lte = end;
+  if (qStart !== undefined || qEnd !== undefined) {
+    const dateRange = parseLocalDateRange(qStart, qEnd);
+    if (!dateRange) return res.status(400).json({ error: 'Rango de fechas inválido' });
+    dateFilter.gte = dateRange.start;
+    dateFilter.lte = dateRange.end;
   } else if (range === 'today') {
     const start = new Date();
     start.setHours(0, 0, 0, 0);
