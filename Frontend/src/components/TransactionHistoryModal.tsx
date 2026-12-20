@@ -18,8 +18,11 @@ interface Transaction {
   method: string;
   amountUsd: string | null;
   amountBs: string | null;
+  exchangeRateUsed: string | null;
   reference: string | null;
   createdAt: string;
+  startDate: string;
+  endDate: string;
 }
 
 interface Plan {
@@ -75,19 +78,14 @@ export default function TransactionHistoryModal({ isOpen, onClose, initialRange,
   const [customStart, setCustomStart] = useState(initialCustomStart ?? '');
   const [customEnd, setCustomEnd] = useState(initialCustomEnd ?? '');
 
-  const gymDataRef = useRef<{ name: string; address: string; phone: string } | null>(null);
+  const gymDataRef = useRef<{ name: string; address: string | null; phone: string | null; rif: string | null } | null>(null);
 
   const getGymData = async () => {
     if (gymDataRef.current) return gymDataRef.current;
-    try {
-      const res = await apiFetch('/auth/me');
-      if (res.ok) {
-        const data = await res.json();
-        gymDataRef.current = data?.gym ?? null;
-      }
-    } catch {
-      // Si falla, la factura usará los valores por defecto
-    }
+    const res = await apiFetch('/auth/me');
+    if (!res.ok) throw new Error('No se pudieron cargar los datos del gimnasio');
+    const data = await res.json();
+    gymDataRef.current = data?.gym ?? null;
     return gymDataRef.current;
   };
 
@@ -297,26 +295,34 @@ export default function TransactionHistoryModal({ isOpen, onClose, initialRange,
                     <td className="p-3 text-right">
                       <button
                         onClick={async () => {
-                          const { generateInvoicePDF } = await import('../lib/invoice');
-                          const gym = await getGymData();
+                          try {
+                            const [{ generateInvoicePDF }, gym] = await Promise.all([
+                              import('../lib/invoice'),
+                              getGymData(),
+                            ]);
+                            if (!gym) throw new Error('No se encontraron los datos del gimnasio');
 
-                          generateInvoicePDF({
-                            invoiceNumber: `CF-${tx.id.substring(0, 8).toUpperCase()}`,
-                            date: new Date(tx.createdAt).toLocaleString('es-VE'),
-                            gymName: gym?.name || 'CentralFit Gym',
-                            gymAddress: gym?.address || 'Dirección no registrada',
-                            gymPhone: gym?.phone || 'Sin teléfono',
-                            memberName: tx.memberName,
-                            memberCedula: tx.memberCedula,
-                            planName: tx.plan,
-                            startDate: new Date(tx.createdAt).toLocaleDateString('es-VE'),
-                            endDate: 'N/A',
-                            method: tx.method,
-                            reference: tx.reference || 'N/A',
-                            amountUsd: tx.amountUsd ? Number(tx.amountUsd) : null,
-                            amountBs: tx.amountBs ? Number(tx.amountBs) : null,
-                            exchangeRate: null,
-                          });
+                            generateInvoicePDF({
+                              invoiceNumber: `CF-${tx.id.substring(0, 8).toUpperCase()}`,
+                              date: new Date(tx.createdAt).toLocaleString('es-VE', { timeZone: 'America/Caracas' }),
+                              gymName: gym.name,
+                              gymRif: gym.rif,
+                              gymAddress: gym.address,
+                              gymPhone: gym.phone,
+                              memberName: tx.memberName,
+                              memberCedula: tx.memberCedula,
+                              planName: tx.plan,
+                              startDate: new Date(tx.startDate).toLocaleDateString('es-VE', { timeZone: 'America/Caracas' }),
+                              endDate: new Date(tx.endDate).toLocaleDateString('es-VE', { timeZone: 'America/Caracas' }),
+                              method: tx.method,
+                              reference: tx.reference || '',
+                              amountUsd: tx.amountUsd ? Number(tx.amountUsd) : null,
+                              amountBs: tx.amountBs ? Number(tx.amountBs) : null,
+                              exchangeRate: tx.exchangeRateUsed ? Number(tx.exchangeRateUsed) : null,
+                            });
+                          } catch (err) {
+                            setError(err instanceof Error ? err.message : 'No se pudo generar la factura.');
+                          }
                         }}
                         className="text-primary hover:text-primary-fixed transition-colors cursor-pointer inline-flex items-center gap-1"
                         type="button"

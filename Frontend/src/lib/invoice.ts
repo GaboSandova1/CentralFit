@@ -5,8 +5,9 @@ interface InvoiceData {
   invoiceNumber: string;
   date: string;
   gymName: string;
-  gymAddress: string;
-  gymPhone: string;
+  gymRif: string | null;
+  gymAddress: string | null;
+  gymPhone: string | null;
   memberName: string;
   memberCedula: string;
   planName: string;
@@ -31,9 +32,14 @@ export function generateInvoicePDF(data: InvoiceData) {
 
   doc.setFontSize(10);
   doc.setFont("helvetica", "normal");
-  doc.text(`RIF: J-12345678-9 (Reemplazar)`, margin, 27);
-  doc.text(`Dirección: ${data.gymAddress}`, margin, 32);
-  doc.text(`Teléfono: ${data.gymPhone}`, margin, 37);
+  const gymDetails = [
+    data.gymRif && `RIF: ${data.gymRif}`,
+    data.gymAddress && `Dirección: ${data.gymAddress}`,
+    data.gymPhone && `Teléfono: ${data.gymPhone}`,
+  ].filter((detail): detail is string => Boolean(detail));
+  gymDetails.forEach((detail, index) => {
+    doc.text(detail, margin, 27 + index * 5);
+  });
 
   // Línea separadora
   doc.setDrawColor(200);
@@ -71,9 +77,9 @@ export function generateInvoicePDF(data: InvoiceData) {
     body: [[
       data.planName,
       data.method,
-      data.reference || 'N/A',
-      data.amountUsd ? `$${data.amountUsd.toFixed(2)}` : 'N/A',
-      data.amountBs ? `Bs ${data.amountBs.toFixed(2)}` : 'N/A'
+      data.reference || '—',
+      data.amountUsd !== null ? `$${data.amountUsd.toFixed(2)}` : '—',
+      data.amountBs !== null ? `Bs ${data.amountBs.toFixed(2)}` : '—'
     ]],
     theme: 'striped',
     headStyles: { fillColor: [81, 224, 132], textColor: 255, fontStyle: 'bold' },

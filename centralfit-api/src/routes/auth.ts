@@ -102,7 +102,13 @@ router.get('/me', requireAuth, async (req: AuthRequest, res) => {
     fullName: user.fullName,
     role: user.role,
     photoUrl: user.photoUrl, // <--- AGREGADO PARA DEVOLVER LA FOTO
-    gym: { id: user.gym.id, name: user.gym.name },
+    gym: {
+      id: user.gym.id,
+      name: user.gym.name,
+      address: user.gym.address,
+      phone: user.gym.phone,
+      rif: user.gym.rif,
+    },
   });
 });
 
@@ -124,7 +130,13 @@ router.patch('/me', requireAuth, async (req: AuthRequest, res) => {
     fullName: updatedUser.fullName,
     role: updatedUser.role,
     photoUrl: updatedUser.photoUrl,
-    gym: { id: updatedUser.gym.id, name: updatedUser.gym.name }
+    gym: {
+      id: updatedUser.gym.id,
+      name: updatedUser.gym.name,
+      address: updatedUser.gym.address,
+      phone: updatedUser.gym.phone,
+      rif: updatedUser.gym.rif,
+    }
   });
 });
 

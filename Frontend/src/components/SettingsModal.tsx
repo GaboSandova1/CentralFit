@@ -61,6 +61,7 @@ function downloadMembersCsv(members: MemberCsv[]) {
 
 export default function SettingsModal({ isOpen, onClose, onSettingsSaved }: SettingsModalProps) {
   const [graceDays, setGraceDays] = useState('3');
+  const [rif, setRif] = useState('');
   const [rateType, setRateType] = useState<'BCV' | 'Euro'>('BCV');
   const [rate, setRate] = useState<ExchangeRate | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -85,6 +86,7 @@ export default function SettingsModal({ isOpen, onClose, onSettingsSaved }: Sett
         const settings = await settingsRes.json();
         setGraceDays(String(settings.graceDays));
         setRateType(settings.rateType || 'BCV');
+        setRif(settings.rif || '');
         setRate(await rateRes.json());
       } catch {
         setError('No se pudo cargar la configuración.');
@@ -106,7 +108,7 @@ export default function SettingsModal({ isOpen, onClose, onSettingsSaved }: Sett
     try {
       const response = await apiFetch('/settings', {
         method: 'PATCH',
-        body: JSON.stringify({ graceDays: Number(graceDays), rateType }),
+        body: JSON.stringify({ graceDays: Number(graceDays), rateType, rif }),
       });
 
       if (!response.ok) {
@@ -203,6 +205,21 @@ export default function SettingsModal({ isOpen, onClose, onSettingsSaved }: Sett
             <div className="flex items-center gap-2">
               <span className="material-symbols-outlined text-primary" style={{ fontVariationSettings: "'FILL' 1" }}>settings_suggest</span>
               <h3 className="font-label-md text-label-md text-on-surface uppercase tracking-wider">Ajustes Generales</h3>
+            </div>
+            <div className="bg-surface border border-outline-variant rounded-lg p-card-gap flex flex-col gap-2">
+              <label htmlFor="gym-rif" className="font-label-md text-label-md text-on-surface">RIF del gimnasio</label>
+              <p className="font-body-sm text-body-sm text-on-surface-variant">
+                Se mostrará en las facturas. Puedes dejarlo vacío si el gimnasio no tiene RIF registrado.
+              </p>
+              <input
+                id="gym-rif"
+                className="block w-full px-3 py-2 bg-surface-container border border-outline-variant rounded-lg text-on-surface font-body-md focus:ring-1 focus:ring-primary focus:border-primary transition-colors"
+                maxLength={30}
+                placeholder="J-12345678-9"
+                type="text"
+                value={rif}
+                onChange={(e) => setRif(e.target.value)}
+              />
             </div>
             <div className="bg-surface border border-outline-variant rounded-lg flex flex-col overflow-hidden">
 

@@ -18,6 +18,7 @@ model Gym {
   name      String
   address   String?
   phone     String?
+  rif       String?
   status    String   @default("active")
   createdAt DateTime @default(now())
 

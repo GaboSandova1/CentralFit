@@ -145,8 +145,11 @@ router.get('/transactions', async (req: AuthRequest, res) => {
     method: t.method,
     amountUsd: t.amountUsd,
     amountBs: t.amountBs,
+    exchangeRateUsed: t.exchangeRateUsed,
     reference: t.reference,
     createdAt: t.createdAt,
+    startDate: t.subscription.startDate,
+    endDate: t.subscription.endDate,
   }));
 
   res.json(result);

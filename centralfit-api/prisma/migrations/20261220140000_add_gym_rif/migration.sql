@@ -1,0 +1,1 @@
+ALTER TABLE "Gym" ADD COLUMN "rif" TEXT;
