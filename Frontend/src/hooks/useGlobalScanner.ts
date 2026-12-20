@@ -6,27 +6,40 @@ export default function useGlobalScanner(onScan: ScanHandler) {
   const onScanRef = useRef(onScan);
   const checkInInFlight = useRef(false);
   const pendingScanRef = useRef<string | null>(null);
+  const lastScanRef = useRef<{ cedula: string; at: number } | null>(null);
 
   useEffect(() => {
     onScanRef.current = onScan;
   }, [onScan]);
 
-  const processScan = useCallback(async function process(cedula: string): Promise<void> {
+  const runScan = useCallback(async function run(cedula: string): Promise<void> {
+    checkInInFlight.current = true;
+    try {
+      await onScanRef.current(cedula);
+    } finally {
+      const next = pendingScanRef.current;
+      pendingScanRef.current = null;
+      if (next) {
+        await run(next);
+      } else {
+        checkInInFlight.current = false;
+      }
+    }
+  }, []);
+
+  const processScan = useCallback((cedula: string) => {
+    const now = Date.now();
+    const lastScan = lastScanRef.current;
+    if (lastScan && lastScan.cedula === cedula && now - lastScan.at < 2000) return;
+    lastScanRef.current = { cedula, at: now };
+
     if (checkInInFlight.current) {
       pendingScanRef.current = cedula;
       return;
     }
 
-    checkInInFlight.current = true;
-    try {
-      await onScanRef.current(cedula);
-    } finally {
-      checkInInFlight.current = false;
-      const next = pendingScanRef.current;
-      pendingScanRef.current = null;
-      if (next) await process(next);
-    }
-  }, []);
+    void runScan(cedula);
+  }, [runScan]);
 
   useEffect(() => {
     let buffer = '';
@@ -47,7 +60,7 @@ export default function useGlobalScanner(onScan: ScanHandler) {
 
     const handleKeyDown = (event: KeyboardEvent) => {
       const now = Date.now();
-      if (now - lastKey > 150) {
+      if (now - lastKey > 80) {
         buffer = '';
         scanTarget = null;
       }
