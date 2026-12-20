@@ -3,21 +3,23 @@ import NewPlanModal from '../components/NewPlanModal';
 import EditPlanModal from '../components/EditPlanModal';
 import ConfirmPlanDeletionModal from '../components/ConfirmPlanDeletionModal';
 import { apiFetch } from '../lib/api';
+import { formatPlanDuration, type PlanDurationUnit } from '../lib/planDuration';
 
 interface Plan {
   id: string;
   name: string;
-  durationDays: number;
+  durationValue: number;
+  durationUnit: PlanDurationUnit;
   priceUsd: string;
   priceBsEstimate: number | null;
   description: string | null;
   activeMemberCount: number;
 }
 
-function iconForDuration(days: number): string {
-  if (days <= 1) return 'today';
-  if (days <= 7) return 'date_range';
-  if (days <= 31) return 'star';
+function iconForDuration(value: number, unit: PlanDurationUnit): string {
+  if (unit === 'days' && value <= 1) return 'today';
+  if (unit === 'days' && value <= 7) return 'date_range';
+  if (unit === 'months') return 'star';
   return 'workspace_premium';
 }
 
@@ -109,6 +111,10 @@ export default function Plans() {
         </div>
       )}
 
+      <div className="mb-4 rounded-lg border border-outline-variant bg-surface-container-low px-4 py-3 text-body-sm text-on-surface-variant">
+        Los planes que ya existían conservan su duración exacta en días. Edita los planes mensuales o anuales y cambia su unidad para usar duración de calendario.
+      </div>
+
       {/* Horizontal List for Plans */}
       {isLoading ? (
         <div className="flex items-center justify-center h-40 gap-2 text-on-surface-variant">
@@ -125,13 +131,13 @@ export default function Plans() {
             <div key={plan.id} className="bg-surface-container rounded-xl border border-outline-variant p-4 flex flex-col md:flex-row items-center justify-between gap-4 hover:border-primary/50 hover:shadow-[0_4px_12px_rgba(0,0,0,0.2)] transition-all duration-300 group">
               <div className="flex items-center gap-4 w-full md:w-1/3">
                 <div className="w-10 h-10 rounded-lg bg-surface-container-low flex items-center justify-center text-on-surface-variant group-hover:text-primary transition-colors">
-                  <span className="material-symbols-outlined">{iconForDuration(plan.durationDays)}</span>
+                  <span className="material-symbols-outlined">{iconForDuration(plan.durationValue, plan.durationUnit)}</span>
                 </div>
                 <div>
                   <h3 className="font-headline-md text-body-lg font-semibold text-on-surface">{plan.name}</h3>
                   <p className="font-label-sm text-label-sm text-on-surface-variant mb-1">{plan.description ?? 'Sin descripción'}</p>
                   <div className="flex items-center gap-2">
-                    <span className="inline-block px-2 py-0.5 rounded bg-surface-container-low border border-outline-variant text-label-sm font-label-sm text-on-surface-variant">{plan.durationDays} {plan.durationDays === 1 ? 'Día' : 'Días'}</span>
+                    <span className="inline-block px-2 py-0.5 rounded bg-surface-container-low border border-outline-variant text-label-sm font-label-sm text-on-surface-variant">{formatPlanDuration(plan.durationValue, plan.durationUnit)}</span>
                     <span className="text-label-sm font-label-sm text-on-surface-variant bg-surface-container-high px-2 py-0.5 rounded flex items-center gap-1">
                       <span className="material-symbols-outlined text-[14px]">group</span> {plan.activeMemberCount} miembros
                     </span>

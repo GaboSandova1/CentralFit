@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { apiFetch } from '../lib/api';
+import { calculatePlanEndDate, getCaracasDateInputValue, type PlanDurationUnit } from '../lib/planDuration';
 
 function generateId() {
   return Date.now().toString(36) + Math.random().toString(36).substring(2);
@@ -22,7 +23,8 @@ interface RenovationModalProps {
 interface Plan {
   id: string;
   name: string;
-  durationDays: number;
+  durationValue: number;
+  durationUnit: PlanDurationUnit;
   priceUsd: string;
   priceUsdBs?: string | null; // NUEVO
 }
@@ -56,7 +58,7 @@ const isBsMethod = (method: string) => method !== 'Efectivo' && method !== 'Zell
 export default function RenovationModal({ isOpen, onClose, onRenewed, member }: RenovationModalProps) {
   const [plans, setPlans] = useState<Plan[]>([]);
   const [selectedPlanId, setSelectedPlanId] = useState('');
-  const [startDate, setStartDate] = useState(new Date().toISOString().slice(0, 10));
+  const [startDate, setStartDate] = useState(getCaracasDateInputValue());
 
   // Ahora guardaremos la tasa activa (ya sea BCV o Euro) y el tipo
   const [activeRate, setActiveRate] = useState<number | null>(null);
@@ -99,7 +101,7 @@ export default function RenovationModal({ isOpen, onClose, onRenewed, member }: 
     useEffect(() => {
     if (!isOpen) {
       setSelectedPlanId('');
-      setStartDate(new Date().toISOString().slice(0, 10));
+      setStartDate(getCaracasDateInputValue());
       setCedulaInput('');
       setSearchedMember(null);
       setSearchError(null);
@@ -127,9 +129,10 @@ export default function RenovationModal({ isOpen, onClose, onRenewed, member }: 
 
   const planPriceBs = activeRate ? targetPlanPriceUsd * activeRate : 0;
 
-  const endDatePreview = selectedPlan
-    ? formatDMY(new Date(new Date(startDate).getTime() + selectedPlan.durationDays * 24 * 60 * 60 * 1000))
-    : '';
+  const calculatedEndDate = selectedPlan
+    ? calculatePlanEndDate(startDate, selectedPlan.durationValue, selectedPlan.durationUnit)
+    : null;
+  const endDatePreview = calculatedEndDate ? formatDMY(calculatedEndDate) : '';
 
   // Cálculos para pagos divididos
   const totalPaidUsd = payments.reduce((sum, p) => sum + (!isBsMethod(p.method) ? (Number(p.amount) || 0) : 0), 0);

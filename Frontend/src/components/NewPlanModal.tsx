@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { apiFetch } from '../lib/api';
+import { isPlanDurationUnit, PLAN_DURATION_UNITS, type PlanDurationUnit } from '../lib/planDuration';
 
 interface NewPlanModalProps {
   isOpen: boolean;
@@ -9,7 +10,8 @@ interface NewPlanModalProps {
 
 export default function NewPlanModal({ isOpen, onClose, onCreated }: NewPlanModalProps) {
   const [name, setName] = useState('');
-  const [durationDays, setDurationDays] = useState('30');
+  const [durationValue, setDurationValue] = useState('1');
+  const [durationUnit, setDurationUnit] = useState<PlanDurationUnit>('months');
   const [priceUsd, setPriceUsd] = useState('');
   const [priceUsdBs, setPriceUsdBs] = useState(''); // Nuevo estado
   const [description, setDescription] = useState('');
@@ -32,7 +34,8 @@ export default function NewPlanModal({ isOpen, onClose, onCreated }: NewPlanModa
 
   const resetForm = () => {
     setName('');
-    setDurationDays('30');
+    setDurationValue('1');
+    setDurationUnit('months');
     setPriceUsd('');
     setPriceUsdBs('');
     setDescription('');
@@ -45,8 +48,13 @@ export default function NewPlanModal({ isOpen, onClose, onCreated }: NewPlanModa
   };
 
   const handleCreate = async () => {
-    if (!name.trim() || !durationDays || !priceUsd) {
-      setError('Nombre, duración y precio principal son requeridos');
+    const parsedDurationValue = Number(durationValue);
+    if (!name.trim() || !priceUsd) {
+      setError('Nombre y precio principal son requeridos');
+      return;
+    }
+    if (!Number.isInteger(parsedDurationValue) || parsedDurationValue < 1) {
+      setError('La duración debe ser un número entero mayor a cero');
       return;
     }
 
@@ -58,7 +66,8 @@ export default function NewPlanModal({ isOpen, onClose, onCreated }: NewPlanModa
         method: 'POST',
         body: JSON.stringify({
           name,
-          durationDays: Number(durationDays),
+          durationValue: parsedDurationValue,
+          durationUnit,
           priceUsd: Number(priceUsd),
           priceUsdBs: priceUsdBs ? Number(priceUsdBs) : undefined, // Mandamos el precio paralelo si existe
           description: description || undefined,
@@ -113,15 +122,27 @@ export default function NewPlanModal({ isOpen, onClose, onCreated }: NewPlanModa
             </div>
 
             <div className="flex flex-col gap-2">
-              <label className="text-label-md font-label-md text-on-surface">Duración (Días)</label>
-              <div className="flex items-center bg-surface-container-low border border-outline-variant rounded-lg px-3">
-                <span className="material-symbols-outlined text-on-surface-variant text-sm mr-2">calendar_today</span>
+              <label className="text-label-md font-label-md text-on-surface">Duración</label>
+              <div className="grid grid-cols-[1fr_auto] gap-2">
                 <input
-                  className="w-full bg-transparent border-none py-3 text-on-surface focus:ring-0 outline-none font-body-md text-body-md"
+                  className="w-full bg-surface-container-low border border-outline-variant rounded-lg px-4 py-3 text-on-surface focus:border-primary focus:ring-1 focus:ring-primary outline-none font-body-md"
                   type="number"
-                  value={durationDays}
-                  onChange={(e) => setDurationDays(e.target.value)}
+                  min="1"
+                  step="1"
+                  value={durationValue}
+                  onChange={(e) => setDurationValue(e.target.value)}
                 />
+                <select
+                  className="bg-surface-container-low border border-outline-variant rounded-lg px-3 py-3 text-on-surface focus:border-primary focus:ring-1 focus:ring-primary outline-none font-body-md [color-scheme:dark]"
+                  value={durationUnit}
+                  onChange={(e) => {
+                    if (isPlanDurationUnit(e.target.value)) setDurationUnit(e.target.value);
+                  }}
+                >
+                  {PLAN_DURATION_UNITS.map((unit) => (
+                    <option key={unit.value} value={unit.value}>{unit.label}</option>
+                  ))}
+                </select>
               </div>
             </div>
 

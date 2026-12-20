@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { prisma } from '../prisma';
 import { requireAuth, AuthRequest, requireRole } from '../middleware/auth';
 import { getCurrentRate } from '../lib/exchangeRate';
+import { calculatePlanEndDate, parsePlanStartDate } from '../lib/planDuration';
 
 const router = Router();
 
@@ -89,6 +90,10 @@ router.post('/', async (req: AuthRequest, res) => {
   if (!fullName || !cedula) {
     return res.status(400).json({ error: 'Nombre y cédula son requeridos' });
   }
+  const parsedStartDate = planId ? parsePlanStartDate(startDate) : null;
+  if (planId && !parsedStartDate) {
+    return res.status(400).json({ error: 'La fecha de inicio no es válida' });
+  }
 
   try {
     const result = await prisma.$transaction(async (tx) => {
@@ -103,8 +108,8 @@ router.post('/', async (req: AuthRequest, res) => {
         const plan = await tx.plan.findFirst({ where: { id: planId, gymId: req.gymId } });
 
         if (plan) {
-          const start = startDate ? new Date(startDate) : new Date();
-          const end = new Date(start.getTime() + plan.durationDays * 24 * 60 * 60 * 1000);
+          const start = parsedStartDate!;
+          const end = calculatePlanEndDate(start, plan.durationValue, plan.durationUnit);
 
           let amountUsd: number | null = null;
           let amountBs: number | null = null;
@@ -218,7 +223,8 @@ router.post('/:id/renew', async (req: AuthRequest, res) => {
   const plan = await prisma.plan.findFirst({ where: { id: planId, gymId: req.gymId } });
   if (!plan) return res.status(404).json({ error: 'Plan no encontrado' });
 
-  const start = startDate ? new Date(startDate) : new Date();
+  const start = parsePlanStartDate(startDate);
+  if (!start) return res.status(400).json({ error: 'La fecha de inicio no es válida' });
 
   // MEJORA 5: Verificar si ya existe una suscripción idéntica (mismo plan, misma fecha)
   // para evitar dobles cobros si el recepcionista hace doble clic por accidente.
@@ -272,7 +278,7 @@ router.post('/:id/renew', async (req: AuthRequest, res) => {
     });
   }
 
-  const end = new Date(start.getTime() + plan.durationDays * 24 * 60 * 60 * 1000);
+  const end = calculatePlanEndDate(start, plan.durationValue, plan.durationUnit);
 
   const result = await prisma.$transaction(async (tx) => {
     const subscription = await tx.subscription.create({

@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { prisma } from '../prisma';
 import { requireAuth, AuthRequest } from '../middleware/auth';
 import { getCurrentRate } from '../lib/exchangeRate';
+import { isPlanDurationUnit } from '../lib/planDuration';
 
 const router = Router();
 router.use(requireAuth);
@@ -11,7 +12,7 @@ router.get('/', async (req: AuthRequest, res) => {
 
   const plans = await prisma.plan.findMany({
     where: { gymId: req.gymId },
-    orderBy: { durationDays: 'asc' },
+    orderBy: [{ durationUnit: 'asc' }, { durationValue: 'asc' }],
   });
 
   const counts = await prisma.subscription.groupBy({
@@ -39,17 +40,25 @@ router.get('/', async (req: AuthRequest, res) => {
 
 router.post('/', async (req: AuthRequest, res) => {
   if (!req.gymId) return res.status(401).json({ error: 'No autorizado' });
-  const { name, durationDays, priceUsd, priceUsdBs, description } = req.body;
+  const { name, durationValue, durationUnit, priceUsd, priceUsdBs, description } = req.body;
 
-  if (!name || !durationDays || !priceUsd) {
-    return res.status(400).json({ error: 'Nombre, duración y precio son requeridos' });
+  const parsedDurationValue = Number(durationValue);
+  if (!name || !priceUsd) {
+    return res.status(400).json({ error: 'Nombre y precio son requeridos' });
+  }
+  if (!Number.isInteger(parsedDurationValue) || parsedDurationValue < 1) {
+    return res.status(400).json({ error: 'La duración debe ser un entero mayor a cero' });
+  }
+  if (!isPlanDurationUnit(durationUnit)) {
+    return res.status(400).json({ error: 'La unidad de duración no es válida' });
   }
 
   const plan = await prisma.plan.create({
     data: { 
       gymId: req.gymId, 
       name, 
-      durationDays, 
+      durationValue: parsedDurationValue,
+      durationUnit,
       priceUsd, 
       priceUsdBs: priceUsdBs || null, // Guardamos el segundo precio si viene
       description 
@@ -67,13 +76,23 @@ router.patch('/:id', async (req: AuthRequest, res) => {
   const existing = await prisma.plan.findFirst({ where: { id, gymId: req.gymId } });
   if (!existing) return res.status(404).json({ error: 'Plan no encontrado' });
 
-  const { name, durationDays, priceUsd, priceUsdBs, description } = req.body;
+  const { name, durationValue, durationUnit, priceUsd, priceUsdBs, description } = req.body;
+  const parsedDurationValue = durationValue === undefined ? existing.durationValue : Number(durationValue);
+  const parsedDurationUnit = durationUnit === undefined ? existing.durationUnit : durationUnit;
+
+  if (
+    (durationValue !== undefined || durationUnit !== undefined) &&
+    (!Number.isInteger(parsedDurationValue) || parsedDurationValue < 1 || !isPlanDurationUnit(parsedDurationUnit))
+  ) {
+    return res.status(400).json({ error: 'La duración del plan no es válida' });
+  }
 
   const plan = await prisma.plan.update({
     where: { id },
     data: { 
       name, 
-      durationDays, 
+      durationValue: durationValue === undefined ? undefined : parsedDurationValue,
+      durationUnit: durationUnit === undefined ? undefined : parsedDurationUnit,
       priceUsd, 
       priceUsdBs: priceUsdBs || null, 
       description 

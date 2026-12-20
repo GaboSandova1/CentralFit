@@ -67,7 +67,8 @@ model Plan {
   gymId        String
   gym          Gym      @relation(fields: [gymId], references: [id])
   name         String
-  durationDays Int
+  durationValue Int      @default(30)
+  durationUnit  String   @default("days")
   priceUsd     Decimal
   priceUsdBs   Decimal?  // <--- NUEVO: Precio en USD paralelo para pagos en Bs
   description  String?

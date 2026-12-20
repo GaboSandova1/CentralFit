@@ -3,6 +3,7 @@ import RenovationModal from '../components/RenovationModal';
 import { apiFetch, uploadProfilePicture } from '../lib/api';
 import { Link } from 'react-router-dom';
 import AccessSetupModal from '../components/AccessSetupModal';
+import { getCaracasDateInputValue, type PlanDurationUnit } from '../lib/planDuration';
 
 interface Member {
   id: string;
@@ -19,7 +20,8 @@ interface Member {
 interface Plan {
   id: string;
   name: string;
-  durationDays: number;
+  durationValue: number;
+  durationUnit: PlanDurationUnit;
   priceUsd: string;
   priceUsdBs?: string | null;
 }
@@ -54,7 +56,7 @@ export default function Dashboard() {
     cedula: '',
     phone: '',
     planId: '',
-    startDate: new Date().toISOString().slice(0, 10),
+    startDate: getCaracasDateInputValue(),
     method: 'Efectivo',
     reference: '',
     photoUrl: '',
@@ -190,7 +192,7 @@ export default function Dashboard() {
         cedula: '',
         phone: '',
         planId: '',
-        startDate: new Date().toISOString().slice(0, 10),
+        startDate: getCaracasDateInputValue(),
         method: 'Efectivo',
         reference: '',
         photoUrl: '',
