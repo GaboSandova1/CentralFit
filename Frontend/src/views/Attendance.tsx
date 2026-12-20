@@ -11,9 +11,6 @@ interface AttendanceRecord {
   time: string;
 }
 
-const checkInInFlight = useRef(false);
-const lastScanRef = useRef<{ cedula: string; at: number } | null>(null);
-
 const getLocalToday = () => {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -28,8 +25,11 @@ export default function Attendance() {
   const [selectedDate, setSelectedDate] = useState(getLocalToday());
   const [bridgeStatus, setBridgeStatus] = useState<'connected' | 'disconnected' | 'connecting'>('connecting');
   const inputRef = useRef<HTMLInputElement>(null);
+  const checkInInFlight = useRef(false);
+  const pendingScanRef = useRef<string | null>(null);
+  const lastScanRef = useRef<{ cedula: string; at: number } | null>(null);
 
-  const loadAttendances = async (date: string) => {
+  const loadAttendances = useCallback(async (date: string) => {
     try {
       const res = await apiFetch(`/attendance?date=${date}`);
       if (!res.ok) throw new Error();
@@ -39,21 +39,33 @@ export default function Attendance() {
     } finally {
       setIsLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     loadAttendances(selectedDate);
     inputRef.current?.focus();
-  }, [selectedDate]);
+  }, [selectedDate, loadAttendances]);
 
-  // Función que registra la asistencia (usada por WebSocket y por el form)
+  useEffect(() => {
+    const handleGlobalScan = () => setCedula('');
+    const handleAttendanceRecorded = () => {
+      if (selectedDate === getLocalToday()) loadAttendances(selectedDate);
+    };
+
+    window.addEventListener('centralFitScannerRead', handleGlobalScan);
+    window.addEventListener('centralFitAttendanceRecorded', handleAttendanceRecorded);
+    return () => {
+      window.removeEventListener('centralFitScannerRead', handleGlobalScan);
+      window.removeEventListener('centralFitAttendanceRecorded', handleAttendanceRecorded);
+    };
+  }, [loadAttendances, selectedDate]);
+
+  // Registra una asistencia; la cola evita perder lecturas mientras hay una petición activa.
   const performCheckIn = useCallback(async (cedula: string) => {
-    if (checkInInFlight.current) return;
     if (cedula.length < 7 || cedula.length > 8) {
       setFlashMessage({ type: 'error', text: 'Cédula inválida. Debe tener 7 u 8 números.' });
       return;
     }
-    checkInInFlight.current = true;
 
     try {
       const res = await apiFetch('/attendance', {
@@ -75,14 +87,29 @@ export default function Attendance() {
     } catch {
       setFlashMessage({ type: 'error', text: 'No se pudo conectar con el servidor.' });
       setTimeout(() => setFlashMessage(null), 3000);
-    } finally {
-      checkInInFlight.current = false;
     }
   }, []);
 
+  const processScan = useCallback(async (value: string) => {
+    if (checkInInFlight.current) {
+      pendingScanRef.current = value;
+      return;
+    }
+
+    checkInInFlight.current = true;
+    try {
+      await performCheckIn(value);
+    } finally {
+      checkInInFlight.current = false;
+      const next = pendingScanRef.current;
+      pendingScanRef.current = null;
+      if (next) void processScan(next);
+    }
+  }, [performCheckIn]);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    await performCheckIn(cedula);
+    await processScan(cedula);
   };
 
   // NUEVO: WebSocket con manejo de desconexión y reconexión automática
@@ -105,9 +132,10 @@ export default function Attendance() {
         const cedulaRecibida = event.data.toString().trim();
         if (cedulaRecibida.length < 7 || cedulaRecibida.length > 8) return;
         const now = Date.now();
-        if (lastScanRef.current?.cedula === cedulaRecibida && now - lastScanRef.current.at < 2000) return;
+        const lastScan = lastScanRef.current;
+        if (lastScan && lastScan.cedula === cedulaRecibida && now - lastScan.at < 2000) return;
         lastScanRef.current = { cedula: cedulaRecibida, at: now };
-        performCheckIn(cedulaRecibida);
+        void processScan(cedulaRecibida);
       };
 
       ws.onerror = () => {
@@ -128,9 +156,9 @@ export default function Attendance() {
     return () => {
       isComponentUnmounted = true;
       if (reconnectTimeout) clearTimeout(reconnectTimeout);
-      if (ws && ws.readyState === WebSocket.OPEN) ws.close();
+      if (ws) ws.close();
     };
-  }, [performCheckIn]);
+  }, [processScan]);
 
   const filteredAttendances = useMemo(() => {
     const q = searchQuery.toLowerCase();
@@ -152,12 +180,16 @@ export default function Attendance() {
         <div className={`flex items-center gap-2 px-3 py-1.5 rounded-full text-[12px] font-medium ${
           bridgeStatus === 'connected'
             ? 'bg-primary/10 text-primary border border-primary/20'
-            : 'bg-error/10 text-error border border-error/20'
+            : bridgeStatus === 'connecting'
+              ? 'bg-amber-500/10 text-amber-400 border-amber-500/20'
+              : 'bg-error/10 text-error border border-error/20'
         }`}>
           <span className={`w-2 h-2 rounded-full ${
-            bridgeStatus === 'connected' ? 'bg-primary animate-pulse' : 'bg-error'
+            bridgeStatus === 'connected' ? 'bg-primary animate-pulse'
+            : bridgeStatus === 'connecting' ? 'bg-amber-400 animate-pulse'
+            : 'bg-error'
           }`}></span>
-          {bridgeStatus === 'connected' ? 'Puente conectado' : 'Puente desconectado'}
+          {bridgeStatus === 'connected' ? 'Puente conectado' : bridgeStatus === 'connecting' ? 'Conectando…' : 'Puente desconectado'}
         </div>
       </div>
 
