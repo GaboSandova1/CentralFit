@@ -11,6 +11,7 @@ import adminRoutes from './routes/admin';
 import exchangeRateRoutes from './routes/exchangeRate';
 import settingsRoutes from './routes/settings';
 import attendanceRoutes from './routes/attendance';
+import { isMaintenanceModeEnabled, maintenanceMode } from './middleware/maintenance';
 
 const app = express();
 
@@ -43,6 +44,12 @@ app.use(cors({
 
 app.use(express.json({ limit: '1mb' })); // Limitamos a 1MB para evitar ataques
 
+app.get('/', (_req, res) => {
+  res.json({ status: 'CentralFit API funcionando 🏋️' });
+});
+
+app.use(maintenanceMode(isMaintenanceModeEnabled(process.env.MAINTENANCE_MODE)));
+
 // 2. Limitador de intentos de Login/Registro (Seguridad: Anti-Fuerza Bruta)
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // Bloqueo de 15 minutos
@@ -69,10 +76,6 @@ app.use('/admin', adminRoutes);
 app.use('/exchange-rate', exchangeRateRoutes);
 app.use('/settings', settingsRoutes);
 app.use('/attendance', attendanceRoutes);
-
-app.get('/', (_req, res) => {
-  res.json({ status: 'CentralFit API funcionando 🏋️' });
-});
 
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
