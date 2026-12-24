@@ -2,6 +2,9 @@ import { useCallback, useEffect, useRef } from 'react';
 
 type ScanHandler = (cedula: string) => Promise<void> | void;
 
+// Pausa tras la última tecla para dar por terminada una lectura sin Enter.
+const IDLE_SUBMIT_MS = 150;
+
 export default function useGlobalScanner(onScan: ScanHandler) {
   const onScanRef = useRef(onScan);
   const checkInInFlight = useRef(false);
@@ -46,6 +49,7 @@ export default function useGlobalScanner(onScan: ScanHandler) {
     let lastKey = 0;
     let scanTarget: HTMLInputElement | HTMLTextAreaElement | null = null;
     let originalValue = '';
+    let idleTimer: ReturnType<typeof setTimeout> | null = null;
 
     const restoreScanTarget = () => {
       if (!scanTarget) return;
@@ -58,7 +62,31 @@ export default function useGlobalScanner(onScan: ScanHandler) {
       scanTarget.dispatchEvent(new Event('input', { bubbles: true }));
     };
 
+    const clearIdleTimer = () => {
+      if (idleTimer) clearTimeout(idleTimer);
+      idleTimer = null;
+    };
+
+    const submitScan = () => {
+      clearIdleTimer();
+      restoreScanTarget();
+      const cedula = buffer;
+      buffer = '';
+      scanTarget = null;
+      window.dispatchEvent(new CustomEvent('centralFitScannerRead', { detail: { cedula } }));
+      void processScan(cedula);
+    };
+
     const handleKeyDown = (event: KeyboardEvent) => {
+      // Enter que llega mientras esperamos la pausa: se envía de inmediato.
+      if (event.key === 'Enter' && idleTimer) {
+        event.preventDefault();
+        event.stopPropagation();
+        submitScan();
+        return;
+      }
+      clearIdleTimer();
+
       const now = Date.now();
       if (now - lastKey > 80) {
         buffer = '';
@@ -76,18 +104,17 @@ export default function useGlobalScanner(onScan: ScanHandler) {
           originalValue = target?.value ?? '';
         }
         buffer += event.key;
+        // Scanners sin Enter: 7-8 dígitos muy rápidos seguidos de una pausa.
+        if (buffer.length >= 7 && buffer.length <= 8) {
+          idleTimer = setTimeout(submitScan, IDLE_SUBMIT_MS);
+        }
         return;
       }
 
       if (event.key === 'Enter' && buffer.length >= 7 && buffer.length <= 8) {
         event.preventDefault();
         event.stopPropagation();
-        restoreScanTarget();
-        const cedula = buffer;
-        buffer = '';
-        scanTarget = null;
-        window.dispatchEvent(new CustomEvent('centralFitScannerRead', { detail: { cedula } }));
-        void processScan(cedula);
+        submitScan();
         return;
       }
 
@@ -96,6 +123,9 @@ export default function useGlobalScanner(onScan: ScanHandler) {
     };
 
     window.addEventListener('keydown', handleKeyDown, true);
-    return () => window.removeEventListener('keydown', handleKeyDown, true);
+    return () => {
+      clearIdleTimer();
+      window.removeEventListener('keydown', handleKeyDown, true);
+    };
   }, [processScan]);
 }

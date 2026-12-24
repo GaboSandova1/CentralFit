@@ -7,6 +7,7 @@ import SettingsModal from './SettingsModal';
 import UserProfileModal from './UserProfileModal';
 import { apiFetch } from '../lib/api';
 import useGlobalScanner from '../hooks/useGlobalScanner';
+import { playMembershipSound } from '../lib/sounds';
 
 export default function Layout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -43,6 +44,7 @@ export default function Layout() {
         return;
       }
 
+      playMembershipSound(data.member.status === 'Activo');
       showScannerToast(`¡Bienvenido, ${data.member.fullName}! (${data.member.status})`, 'success');
       window.dispatchEvent(new Event('centralFitAttendanceRecorded'));
     } catch {

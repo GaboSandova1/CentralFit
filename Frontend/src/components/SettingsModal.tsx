@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { apiFetch } from '../lib/api';
+import { areSoundsEnabled, playMembershipSound, setSoundsEnabled } from '../lib/sounds';
 
 interface ExchangeRate {
   usdToBs: string;
@@ -69,6 +70,7 @@ export default function SettingsModal({ isOpen, onClose, onSettingsSaved }: Sett
   const [isExporting, setIsExporting] = useState(false); // NUEVO
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
+  const [soundsOn, setSoundsOn] = useState(areSoundsEnabled);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -124,6 +126,13 @@ export default function SettingsModal({ isOpen, onClose, onSettingsSaved }: Sett
     } finally {
       setIsSaving(false);
     }
+  };
+
+  const handleToggleSounds = () => {
+    const next = !soundsOn;
+    setSoundsOn(next);
+    setSoundsEnabled(next);
+    if (next) playMembershipSound(true); // Muestra del sonido al activarlo
   };
 
   // NUEVO: Función para exportar miembros
@@ -245,6 +254,24 @@ export default function SettingsModal({ isOpen, onClose, onSettingsSaved }: Sett
                     Euro
                   </button>
                 </div>
+              </div>
+
+              {/* Efectos de sonido (se guarda por equipo, al instante) */}
+              <div className="flex items-center justify-between p-card-gap hover:bg-surface-container transition-colors border-b border-outline-variant">
+                <div className="flex flex-col pr-4">
+                  <span className="font-label-md text-label-md text-on-surface mb-1">Efectos de sonido</span>
+                  <span className="font-body-sm text-body-sm text-on-surface-variant">Suena distinto si la membresía está al día o vencida. Se aplica solo a este equipo y se guarda al instante.</span>
+                </div>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={soundsOn}
+                  aria-label="Efectos de sonido"
+                  onClick={handleToggleSounds}
+                  className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary ${soundsOn ? 'bg-primary border-primary' : 'bg-surface-container-high border-outline-variant'}`}
+                >
+                  <span className={`inline-block h-4 w-4 rounded-full transition-transform ${soundsOn ? 'translate-x-6 bg-on-primary' : 'translate-x-1 bg-on-surface-variant'}`} />
+                </button>
               </div>
 
               {/* Días de gracia */}

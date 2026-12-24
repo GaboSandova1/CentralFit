@@ -1,5 +1,6 @@
 import { useEffect, useState, useRef, useMemo, useCallback } from 'react';
 import { apiFetch } from '../lib/api';
+import { playMembershipSound } from '../lib/sounds';
 
 interface AttendanceRecord {
   id: string;
@@ -77,6 +78,7 @@ export default function Attendance() {
       if (!res.ok) {
         setFlashMessage({ type: 'error', text: data.error || 'Error al registrar entrada.' });
       } else {
+        playMembershipSound(data.member.status === 'Activo');
         setFlashMessage({ type: 'success', text: `¡Bienvenido, ${data.member.fullName}! (${data.member.status})` });
         loadAttendances(getLocalToday());
       }
